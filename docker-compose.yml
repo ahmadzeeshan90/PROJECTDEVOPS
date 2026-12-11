@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   backend:
     build:
@@ -7,11 +5,11 @@ services:
       dockerfile: Dockerfile
     ports:
       - "5000:5000"
+    env_file:
+      - .env
     environment:
       - FLASK_ENV=production
       - DEBUG=false
-      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
-      - CORS_ORIGINS=http://localhost:4200,http://127.0.0.1:4200
     volumes:
       - ./backend/models:/app/models:ro
       - ./backend/artifacts:/app/artifacts:ro
@@ -23,19 +21,22 @@ services:
       retries: 3
       start_period: 10s
     restart: unless-stopped
+    networks:
+      - app-network
 
   frontend:
     build:
-      context: ./angular-cicd-github-pages
+      context: .
       dockerfile: Dockerfile.frontend
     ports:
-      - "4200:80"
-    environment:
-      - API_URL=http://backend:5000
+      - "80:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
+    networks:
+      - app-network
 
 networks:
-  default:
-    name: malware-detection-network
+  app-network:
+    driver: bridge
