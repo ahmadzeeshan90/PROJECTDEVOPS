@@ -1,0 +1,99 @@
+{
+  "scenario": "14 features",
+  "n_features": 14,
+  "feature_names": [
+    "usage_counter",
+    "prio",
+    "normal_prio",
+    "policy",
+    "vm_pgoff",
+    "task_size",
+    "cached_hole_size",
+    "hiwater_rss",
+    "nr_ptes",
+    "last_interval",
+    "min_flt",
+    "lock",
+    "cgtime",
+    "signal_nvcsw"
+  ],
+  "feature_order": [
+    "usage_counter",
+    "prio",
+    "normal_prio",
+    "policy",
+    "vm_pgoff",
+    "task_size",
+    "cached_hole_size",
+    "hiwater_rss",
+    "nr_ptes",
+    "last_interval",
+    "min_flt",
+    "lock",
+    "cgtime",
+    "signal_nvcsw"
+  ],
+  "scaler_mean": [
+    0.0,
+    3069705505.664,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2431.50534375,
+    1.990453125,
+    3204448256.0,
+    0.0,
+    0.0
+  ],
+  "scaler_scale": [
+    1.0,
+    296050.5130093564,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2606.499497698531,
+    13.56048324110088,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "model_architecture": {
+    "type": "PaperDNN",
+    "input_features": 14,
+    "hidden_layers": 6,
+    "hidden_units": 50,
+    "output_units": 2,
+    "activation": "ReLU",
+    "output_activation": "Softmax (applied at inference)"
+  },
+  "training_config": {
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "batch_size": 100,
+    "epochs": 20,
+    "loss": "CrossEntropyLoss",
+    "random_seed": 42,
+    "framework": "PyTorch"
+  },
+  "test_metrics": {
+    "Accuracy": 0.77635,
+    "Precision": 0.803314674569202,
+    "Recall": 0.7319,
+    "F1": 0.7659463136413583,
+    "ROC_AUC": 0.86052213
+  },
+  "confusion_matrix": {
+    "tn": 8208,
+    "fp": 1792,
+    "fn": 2681,
+    "tp": 7319
+  }
+}
