@@ -1,0 +1,184 @@
+<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Research reference</p>
+      <h1>Source publication and project information</h1>
+      <p class="page-head__subtitle lede">
+        This project is an independent replication of a published paper. The paper defines the
+        method; the measurements on this site come from this repository's own execution.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="card"><span class="skeleton__bar"></span></div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Reference unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (summary(); as payload) {
+      <div class="ref-layout">
+        <div class="ref-layout__main">
+          <article class="card card--accent">
+            <span class="card__title">Cited publication</span>
+            <h2 class="ref-title">{{ payload.reference.title }}</h2>
+            <p class="ref-authors">{{ payload.reference.authors.join(' · ') }}</p>
+
+            <ul class="fact-list">
+              <li>
+                <span>Journal</span>
+                <strong><em>{{ payload.reference.journal }}</em></strong>
+              </li>
+              <li>
+                <span>Year</span>
+                <strong class="mono">{{ payload.reference.year }}</strong>
+              </li>
+              <li>
+                <span>Volume / issue / article</span>
+                <strong class="mono">
+                  {{ payload.reference.volume }}({{ payload.reference.issue }}), {{ payload.reference.articleNumber }}
+                </strong>
+              </li>
+              <li>
+                <span>DOI</span>
+                <strong class="mono">
+                  <a [href]="payload.reference.doiUrl" target="_blank" rel="noopener noreferrer">
+                    {{ payload.reference.doi }}
+                  </a>
+                </strong>
+              </li>
+              <li>
+                <span>Licence</span>
+                <strong>{{ payload.reference.license }}</strong>
+              </li>
+            </ul>
+
+            <a class="btn btn--primary" [href]="payload.reference.doiUrl" target="_blank" rel="noopener noreferrer">
+              Open the paper <span aria-hidden="true">↗</span>
+            </a>
+          </article>
+
+          <article class="card">
+            <span class="card__title">Citation</span>
+            <p class="citation">{{ citation() }}</p>
+            <p class="small muted" style="margin-bottom: 0">
+              The paper is open access and may be redistributed and adapted under the terms of the
+              Creative Commons Attribution licence stated by the publisher.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="card__title">Methodology summary</span>
+            <p>{{ payload.methodology.objective }}</p>
+            <ul class="check-list">
+              <li>
+                <span class="dot" aria-hidden="true">•</span>
+                Target: <code>{{ payload.methodology.targetVariable }}</code>, encoded as
+                <code>benign = {{ payload.methodology.classMapping['benign'] }}</code> and
+                <code>malware = {{ payload.methodology.classMapping['malware'] }}</code>.
+              </li>
+              <li>
+                <span class="dot" aria-hidden="true">•</span>
+                The <code>{{ payload.methodology.identifierExcluded }}</code> identifier is excluded
+                from every model input.
+              </li>
+              <li>
+                <span class="dot" aria-hidden="true">•</span>
+                {{ payload.methodology.splitStrategy }} —
+                {{ payload.methodology.splitSizes.train.toLocaleString('en-US') }} training,
+                {{ payload.methodology.splitSizes.validation.toLocaleString('en-US') }} validation
+                and {{ payload.methodology.splitSizes.test.toLocaleString('en-US') }} test rows.
+              </li>
+              <li>
+                <span class="dot" aria-hidden="true">•</span>
+                {{ payload.methodology.featureSelection }}
+              </li>
+              <li>
+                <span class="dot" aria-hidden="true">•</span>
+                {{ payload.methodology.architecture.summary }}
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <aside class="ref-layout__side">
+          <div class="card">
+            <span class="card__title">Tools &amp; technologies</span>
+            <ul class="tool-list">
+              @for (tool of tooling; track tool.name) {
+                <li>
+                  <strong>{{ tool.name }}</strong>
+                  <span>{{ tool.role }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="card__title">Project artefacts</span>
+            <ul class="link-list">
+              <li>
+                <a
+                  href="https://github.com/Ahmad124-1/MALWARE-_-DETECTION-_-DEEP-LEARNING"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Repository on GitHub ↗</a>
+                <span>Notebook, results file, export script and this website</span>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/Ahmad124-1/MALWARE-_-DETECTION-_-DEEP-LEARNING/blob/main/research/Malware_Detection_Paper_Replication.ipynb"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Research notebook ↗</a>
+                <span>research/Malware_Detection_Paper_Replication.ipynb</span>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/Ahmad124-1/MALWARE-_-DETECTION-_-DEEP-LEARNING/blob/main/research/Malware_DNN_Actual_Results.csv"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Measured results ↗</a>
+                <span>research/Malware_DNN_Actual_Results.csv</span>
+              </li>
+              <li>
+                <a [href]="payload.reference.doiUrl" target="_blank" rel="noopener noreferrer"
+                  >Cited paper ↗</a>
+                <span>doi.org/{{ payload.reference.doi }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card card--flat">
+            <span class="card__title">Dataset provenance</span>
+            @if (dataset(); as d) {
+              <p class="small">
+                The malware CSV analysed by this project is held locally and is
+                <strong>not redistributed</strong> with the website or the repository. Only the
+                aggregate statistics, the per-column profile and the measured metrics are published.
+              </p>
+              <p class="small muted" style="margin-bottom: 0">
+                {{ d.provenance.privacyNote }}
+              </p>
+            }
+          </div>
+
+          <div class="callout callout--warn">
+            <div class="callout__title">Research disclaimer</div>
+            <p style="margin-bottom: 0">
+              This site is an educational and research showcase. It presents a replication of a
+              published method on a single benchmark dataset. It does not constitute a security
+              assessment, a production detection system, or evidence of real-world effectiveness.
+              The measured results must be read together with the limitations documented on the
+              findings page.
+            </p>
+          </div>
+        </aside>
+      </div>
+        }
+      }
+    }
+  </div>
+</section>

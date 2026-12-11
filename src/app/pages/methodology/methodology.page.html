@@ -1,0 +1,122 @@
+<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Methodology</p>
+      <h1>How the experiment is actually run</h1>
+      <p class="page-head__subtitle lede">
+        The order below is the order in the notebook. Each stage lists the concrete operation, not a
+        general description, so the pipeline can be reproduced from the page alone.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="card"><span class="skeleton__bar"></span></div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Methodology unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (summary(); as s) {
+      <div class="pipeline-wrap">
+        <div class="pipeline-wrap__head">
+          <span class="card__title">Research pipeline</span>
+          <span class="badge badge--info">Schematic of the implemented method</span>
+        </div>
+        <app-pipeline-diagram [stages]="stages()" />
+      </div>
+
+      <div class="method-grid">
+        <article class="card card--accent">
+          <span class="card__title">Preprocessing, in order</span>
+          @if (summary(); as s) {
+            <ol class="steps">
+              @for (step of s.methodology.preprocessing; track step) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+          }
+        </article>
+
+        <article class="card">
+          <span class="card__title">Training configuration</span>
+          <ul class="fact-list">
+            @for (item of hyperparameters(); track item.label) {
+              <li>
+                <span>{{ item.label }}</span>
+                <strong class="mono">{{ item.value }}</strong>
+              </li>
+            }
+          </ul>
+        </article>
+      </div>
+
+      <div class="split-grid">
+        <article class="card card--flat paper-block">
+          <span class="card__title">Documented by the paper</span>
+          <p class="small muted">
+            These settings are taken from Alomari et al. (2023) and are reproduced exactly by the
+            notebook.
+          </p>
+          <ul class="check-list">
+            @for (item of summary()!.methodology.training.documentedInPaper; track item) {
+              <li>
+                <span class="check" aria-hidden="true">✓</span>
+                {{ item }}
+              </li>
+            }
+          </ul>
+        </article>
+
+        <article class="card card--flat choice-block">
+          <span class="card__title">Implementation choices not in the paper</span>
+          <p class="small muted">
+            These are documented in the notebook as explicit decisions of this replication, not as
+            reproductions of published settings.
+          </p>
+          <ul class="check-list">
+            @for (item of summary()!.methodology.training.implementationChoicesNotInPaper; track item) {
+              <li>
+                <span class="dot" aria-hidden="true">•</span>
+                {{ item }}
+              </li>
+            }
+          </ul>
+        </article>
+      </div>
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Evaluation</p>
+        <h2>What each metric measures</h2>
+        <p>
+          Accuracy alone hides the asymmetry that matters in security: a false positive condemns
+          legitimate software, while a false negative lets a threat through. These metrics are
+          reported together for exactly that reason.
+        </p>
+      </div>
+
+      <div class="grid grid--3">
+        @for (metric of metricGlossary(); track metric.name) {
+          <article class="card card--flat">
+            <h3>{{ metric.name }}</h3>
+            <p class="small">{{ metric.description }}</p>
+          </article>
+        }
+      </div>
+
+      <div class="callout">
+        <div class="callout__title">The paper's own framing</div>
+        <p>
+          The abstract of the source publication states that the feature reduction ratios for the
+          first dataset range from 18.18% to 42.42% with a performance degradation of 0.07% to
+          5.84%. The configurations reproduced here are the same five, measured on the project's
+          own copy of the data — and the side-by-side comparison on the results page shows both
+          series side by side.
+        </p>
+      </div>
+        }
+      }
+    }
+  </div>
+</section>

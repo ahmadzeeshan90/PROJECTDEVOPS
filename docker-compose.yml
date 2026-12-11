@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - DEBUG=false
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - CORS_ORIGINS=http://localhost:4200,http://127.0.0.1:4200
+    volumes:
+      - ./backend/models:/app/models:ro
+      - ./backend/artifacts:/app/artifacts:ro
+      - ./backend/logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./angular-cicd-github-pages
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "4200:80"
+    environment:
+      - API_URL=http://backend:5000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  default:
+    name: malware-detection-network

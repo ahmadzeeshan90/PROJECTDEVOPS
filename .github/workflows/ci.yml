@@ -1,0 +1,78 @@
+name: CI - Validate and Build Angular
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Install, Validate and Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check the application
+        run: npm run typecheck
+
+      - name: Build production Angular app
+        run: npm run build
+
+      - name: Verify build output exists
+        run: |
+          test -f dist/malware-detection-research/browser/index.html
+          test -f dist/malware-detection-research/browser/404.html
+          test -f dist/malware-detection-research/browser/data/dataset-summary.json
+          test -f dist/malware-detection-research/browser/data/experiment-results.json
+          test -f dist/malware-detection-research/browser/data/feature-selection.json
+          test -f dist/malware-detection-research/browser/data/research-summary.json
+
+      - name: Verify the research JSON is valid and complete
+        run: |
+          node -e "
+            const fs = require('fs');
+            const dir = 'dist/malware-detection-research/browser/data';
+            const files = ['dataset-summary','experiment-results','feature-selection','research-summary'];
+            for (const name of files) {
+              const parsed = JSON.parse(fs.readFileSync(\`\${dir}/\${name}.json\`, 'utf8'));
+              if (!parsed || typeof parsed !== 'object') {
+                throw new Error(\`\${name}.json is not a JSON object\`);
+              }
+            }
+            const results = JSON.parse(fs.readFileSync(\`\${dir}/experiment-results.json\`, 'utf8'));
+            if (!Array.isArray(results.scenarios) || results.scenarios.length !== 5) {
+              throw new Error('Expected five experiment scenarios');
+            }
+            for (const scenario of results.scenarios) {
+              if (!scenario.measured) {
+                throw new Error(\`Scenario \${scenario.id} has no measured result\`);
+              }
+            }
+            console.log('Research JSON validated.');
+          "
+
+      - name: Check that no dataset or model artefacts are published
+        run: |
+          if find dist/malware-detection-research/browser -type f \
+            \( -name '*.csv' -o -name '*.zip' -o -name '*.pt' -o -name '*.pth' \
+            -o -name '*.joblib' -o -name '*.pkl' -o -name '*.parquet' -o -name '*.ipynb' \) \
+            | grep -q .; then
+            echo "::error::Dataset, model or notebook artefacts must not be published to the site."
+            exit 1
+          fi
+          echo "No dataset or model artefacts in the published output."

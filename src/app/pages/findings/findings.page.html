@@ -1,0 +1,113 @@
+<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Conclusions &amp; limitations</p>
+      <h1>What the experiments support — and what they do not</h1>
+      <p class="page-head__subtitle lede">
+        Every statement below is derived from the measured results and the dataset structure. Where
+        the project cannot support a claim, the claim is not made.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="card"><span class="skeleton__bar"></span></div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Findings unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (experiments(); as payload) {
+      <div class="section-head">
+        <p class="section-head__eyebrow">Conclusions</p>
+        <h2>Supported by the measured results</h2>
+      </div>
+
+      <div class="grid grid--2">
+        @for (item of conclusions(); track item.title) {
+          <article class="card card--flat">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.body }}</p>
+          </article>
+        }
+      </div>
+
+      <div class="summary-strip">
+        @for (id of ['33', '27', '24', '21', '14']; track id) {
+          <div class="summary-strip__item">
+            <span class="summary-strip__label">{{ id }} features</span>
+            <span class="summary-strip__value mono">
+              {{ accuracy(id) === null ? '—' : (accuracy(id)! * 100).toFixed(2) + '%' }}
+            </span>
+            <span class="summary-strip__delta">
+              @if (dropVsBaseline(id) === null) {
+                no measured value
+              } @else if (id === '33') {
+                baseline
+              } @else {
+                −{{ dropVsBaseline(id)!.toFixed(2) }} pp vs baseline
+              }
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Limitations</p>
+        <h2>Where the evidence stops</h2>
+        <p>
+          These are properties of the experimental setup, not defects in the implementation. They
+          bound what the numbers can be used to argue.
+        </p>
+      </div>
+
+      <div class="limitations">
+        @for (item of limitations(); track item.title) {
+          <article class="card limitation" [class.limitation--high]="item.severity === 'high'">
+            <div class="limitation__head">
+              <span
+                class="badge"
+                [class.badge--unavailable]="item.severity === 'high'"
+                [class.badge--published]="item.severity === 'medium'"
+                [class.badge--info]="item.severity === 'low'"
+              >
+                <span class="badge__dot"></span>
+                {{ item.severity === 'high' ? 'Material' : item.severity === 'medium' ? 'Qualifies results' : 'Minor' }}
+              </span>
+              <h3>{{ item.title }}</h3>
+            </div>
+            <p>{{ item.body }}</p>
+          </article>
+        }
+      </div>
+
+      <div class="callout callout--warn">
+        <div class="callout__title">The claim this project does not make</div>
+        <p style="margin-bottom: 0">
+          A 99.9% test accuracy on this dataset is not a 99.9% malware detection rate in the wild.
+          The two differ by every assumption the split quietly makes — that rows are independent,
+          that the sample population resembles the deployment population, and that the features
+          remain stable over time. This project measures the first and does not measure the second.
+        </p>
+      </div>
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Next steps</p>
+        <h2>What would make the evidence stronger</h2>
+        <p>
+          Each item below closes one of the limitations above and is directly implementable on top
+          of the existing notebook.
+        </p>
+      </div>
+
+      <ol class="future-list">
+        @for (item of futureWork; track item) {
+          <li>{{ item }}</li>
+        }
+      </ol>
+        }
+      }
+    }
+  </div>
+</section>

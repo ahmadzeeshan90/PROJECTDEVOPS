@@ -1,0 +1,260 @@
+﻿<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Feature selection explorer</p>
+      <h1>Five configurations, one architecture</h1>
+      <p class="page-head__subtitle lede">
+        The paper removes four groups of behavioural counters in a fixed, cumulative order. Each
+        step below shows exactly which columns survive, which were dropped, and what the trained
+        model measured on the held-out test split.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="card"><span class="skeleton__bar"></span></div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Feature selection data unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (selection(); as payload) {
+      <div class="scenario-tabs" role="tablist" aria-label="Feature configurations">
+        @for (scenario of scenarios(); track scenario.id) {
+          <button
+            type="button"
+            role="tab"
+            class="scenario-tab"
+            [class.scenario-tab--active]="activeId() === scenario.id"
+            [attr.aria-selected]="activeId() === scenario.id"
+            (click)="select(scenario.id)"
+          >
+            <span class="scenario-tab__count">{{ scenario.featureCount }}</span>
+            <span class="scenario-tab__label">features</span>
+            <span class="scenario-tab__reduction">
+              {{ formatPercent(scenario.reductionFromBaseline, 1) }} fewer
+            </span>
+          </button>
+        }
+      </div>
+
+      @if (active(); as scenario) {
+        <div class="feature-layout">
+          <aside class="feature-layout__side">
+            <div class="card card--accent">
+              <span class="card__title">{{ scenario.label }} configuration</span>
+
+              <div class="feature-count">
+                <span class="feature-count__value mono">{{ scenario.featureCount }}</span>
+                <span class="feature-count__total mono">/ {{ payload.baselineFeatureCount }}</span>
+              </div>
+
+              <div class="reduction-track" role="img"
+                [attr.aria-label]="
+                  scenario.featureCount + ' of ' + payload.baselineFeatureCount + ' predictors retained'
+                ">
+                <span class="reduction-track__fill" [style.width.%]="scenario.remainingShareOfBaseline * 100"></span>
+              </div>
+
+              <ul class="fact-list">
+                <li>
+                  <span>Retained</span>
+                  <strong class="mono">{{ scenario.remainingShareOfBaseline * 100 | number: '1.1-1' }}%</strong>
+                </li>
+                <li>
+                  <span>Removed</span>
+                  <strong class="mono">
+                    {{ scenario.cumulativelyRemoved.length }} columns
+                  </strong>
+                </li>
+                <li>
+                  <span>Drop group</span>
+                  <strong class="mono">{{ scenario.groupLabel }}</strong>
+                </li>
+              </ul>
+
+              <p class="small muted feature-rationale">
+                {{ scenario.removalRationale }}
+              </p>
+            </div>
+
+            <div class="card">
+              <span class="card__title">Removed in this step</span>
+              @if (scenario.removesInThisStep.length) {
+                <ul class="removed-list">
+                  @for (feature of scenario.removesInThisStep; track feature) {
+                    <li><code>{{ feature }}</code></li>
+                  }
+                </ul>
+              } @else {
+                <p class="small muted" style="margin: 0">
+                  Baseline configuration â€” every predictor except the identifier and the target is
+                  kept.
+                </p>
+              }
+            </div>
+          </aside>
+
+          <div class="feature-layout__main">
+            <article class="card">
+              <div class="feature-layout__head">
+                <div>
+                  <span class="card__title">Retained feature set</span>
+                  <p class="small muted" style="margin: 0">
+                    {{ visibleFeatures().length }} of {{ scenario.featureCount }} shown
+                  </p>
+                </div>
+                <label class="field field--inline">
+                  <span class="sr-only">Search retained features</span>
+                  <input
+                    type="search"
+                    [ngModel]="featureQuery()"
+                    (ngModelChange)="featureQuery.set($event)"
+                    placeholder="Search featuresâ€¦"
+                    aria-label="Search retained features"
+                  />
+                </label>
+              </div>
+
+              <ul class="feature-chips">
+                @for (feature of visibleFeatures(); track feature) {
+                  <li><code>{{ feature }}</code></li>
+                } @empty {
+                  <li class="muted">No feature matches the search.</li>
+                }
+              </ul>
+            </article>
+
+            <article class="card">
+              <span class="card__title">Columns removed compared with the baseline</span>
+              <ul class="feature-chips feature-chips--dropped">
+                @for (feature of droppedFeatures(); track feature) {
+                  <li><code>{{ feature }}</code></li>
+                } @empty {
+                  <li class="muted">Nothing removed yet.</li>
+                }
+              </ul>
+            </article>
+
+            <article class="card">
+              <span class="card__title">Measured on the held-out test split</span>
+              @if (measuredForActive(); as measured) {
+                <div class="grid grid--4 metric-grid">
+                  <div class="stat">
+                    <span class="stat__label">Accuracy</span>
+                    <span class="stat__value">{{ formatPercent(measured.metrics.accuracy, 3) }}</span>
+                  </div>
+                  <div class="stat">
+                    <span class="stat__label">Precision</span>
+                    <span class="stat__value">{{ formatPercent(measured.metrics.precision, 3) }}</span>
+                  </div>
+                  <div class="stat">
+                    <span class="stat__label">Recall</span>
+                    <span class="stat__value">{{ formatPercent(measured.metrics.recall, 3) }}</span>
+                  </div>
+                  <div class="stat">
+                    <span class="stat__label">F1</span>
+                    <span class="stat__value">{{ formatPercent(measured.metrics.f1, 3) }}</span>
+                  </div>
+                </div>
+                <p class="small muted" style="margin: 0.9rem 0 0">
+                  <span class="badge badge--measured"><span class="badge__dot"></span> Measured</span>
+                  Recorded from this project's own execution of the training and evaluation
+                  pipeline, on {{ experiments()!.testSplitSize.toLocaleString('en-US') }} held-out rows.
+                </p>
+              } @else {
+                <app-unavailable
+                  title="No measured result for this configuration"
+                  reason="The results file does not contain an entry for this feature configuration."
+                />
+              }
+
+              @if (publishedForActive(); as published) {
+                <div class="published-block">
+                  <span class="card__title" style="margin-top: 1.2rem">Published reference</span>
+                  <ul class="published-list">
+                    <li>
+                      <span>Test accuracy</span>
+                      <strong class="mono">{{ published.testAccuracy.toFixed(2) }}%</strong>
+                    </li>
+                    <li>
+                      <span>Validation accuracy</span>
+                      <strong class="mono">{{ published.validationAccuracy.toFixed(2) }}%</strong>
+                    </li>
+                    <li>
+                      <span>Precision</span>
+                      <strong class="mono">{{ published.precision.toFixed(1) }}%</strong>
+                    </li>
+                    <li>
+                      <span>Recall</span>
+                      <strong class="mono">{{ published.recall.toFixed(1) }}%</strong>
+                    </li>
+                    <li>
+                      <span>F1</span>
+                      <strong class="mono">{{ published.f1.toFixed(1) }}%</strong>
+                    </li>
+                  </ul>
+                  <p class="small muted" style="margin: 0.6rem 0 0">
+                    <span class="badge badge--published"><span class="badge__dot"></span> Published reference</span>
+                    Values reported in Alomari et al. (2023), transcribed in the notebook for
+                    comparison. They are not a substitute for the measured row above.
+                  </p>
+                </div>
+              }
+            </article>
+          </div>
+        </div>
+      }
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Why these columns</p>
+        <h2>Pearson correlation with the binary target</h2>
+        <p>
+          Correlation against the encoded label is the point-biserial coefficient. The ranking is
+          computed on the complete dataset, exactly as in notebook cell 6.
+        </p>
+      </div>
+
+      <div class="chart-card card">
+        <app-bar-chart
+          [categories]="correlationCategories()"
+          [series]="correlationSeries()"
+          title="Strongest linear correlation with the target"
+          subtitle="Top 14 predictors of the 22 that vary. Negative values mean the counter tends to be lower for malware rows."
+          [yMin]="-0.45"
+          [yMax]="0.05"
+          [valueDigits]="2"
+          ariaLabel="Bar chart of the strongest Pearson correlations with the target"
+          description="The largest absolute correlation is nvcsw at roughly -0.39, followed by utime at -0.37 and vm_truncate_count at -0.35."
+        />
+      </div>
+
+      <div class="callout callout--warn">
+        <div class="callout__title">Correlation is not the selection rule</div>
+        <p>
+          The five configurations are the paper's <strong>predefined</strong> drop groups, not sets
+          built from this ranking. That distinction matters: the strongest correlates
+          (<code>nvcsw</code>, <code>utime</code>, <code>vm_truncate_count</code>) are exactly the
+          columns removed first, yet removing them costs almost nothing. Correlation strength
+          alone would not have predicted the measured accuracy curve.
+        </p>
+      </div>
+
+      <div class="chart-card card">
+        <app-bar-chart
+          [categories]="scenarioLabels()"
+          [series]="reductionSeries()"
+          title="Feature count per configuration"
+          subtitle="Cumulative removal across the four drop groups."
+          [yMax]="36"
+          [valueDigits]="0"
+          ariaLabel="Bar chart of the feature count for each configuration"
+          description="33 features at the baseline, then 27, 24, 21 and 14."
+        />
+      </div>
+        }
+      }
+    }
+  </div>
+</section>

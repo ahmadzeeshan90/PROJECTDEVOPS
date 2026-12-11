@@ -1,0 +1,194 @@
+<div class="page-container">
+  <app-page-header 
+    title="Live Prediction" 
+    subtitle="Test the trained malware detection models with custom feature inputs"
+  ></app-page-header>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Connecting to prediction API...</p>
+    </div>
+  } @else {
+    @if (error()) {
+      <div class="error-banner">
+        <h3>⚠️ Backend Connection Issue</h3>
+        <p>{{ error() }}</p>
+        <div class="error-help">
+          <h4>To start the backend:</h4>
+          <pre>cd backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python scripts/train_models.py --dataset "..\Malware dataset.csv" --output models
+python run.py</pre>
+          <p>The API will be available at <code>http://localhost:5000</code></p>
+        </div>
+      </div>
+    }
+
+    <div class="prediction-layout">
+      <aside class="config-panel">
+        <section class="panel-section">
+          <h3>Model Configuration</h3>
+          <p class="panel-hint">Select a feature configuration. Each uses a separately trained model.</p>
+          
+          <div class="config-options">
+            @for (scenario of scenarios(); track scenario.id) {
+              @if (apiHealth()?.models_loaded?.[scenario.id + ' features']) {
+                <button 
+                  class="config-btn"
+                  [class.active]="selectedConfig() === scenario.id"
+                  (click)="onConfigChange(scenario.id)"
+                  [disabled]="predicting()"
+                >
+                  <span class="config-label">{{ scenario.label }}</span>
+                  <span class="config-feature-count">{{ scenario.featureCount }} features</span>
+                </button>
+              } @else {
+                <button 
+                  class="config-btn unavailable"
+                  [class.active]="selectedConfig() === scenario.id"
+                  (click)="onConfigChange(scenario.id)"
+                  disabled
+                  title="Model not loaded"
+                >
+                  <span class="config-label">{{ scenario.label }}</span>
+                  <span class="config-badge">Not loaded</span>
+                </button>
+              }
+            }
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h3>API Status</h3>
+          @if (apiHealth(); as health) {
+            <div class="status-grid">
+              <div class="status-item">
+                <span class="status-label">API Version</span>
+                <span class="status-value">{{ health.version }}</span>
+              </div>
+              <div class="status-item">
+                <span class="status-label">Overall Status</span>
+                <span class="status-value" [class.healthy]="health.status === 'healthy'" [class.degraded]="health.status === 'degraded'">
+                  {{ health.status }}
+                </span>
+              </div>
+              <div class="status-item">
+                <span class="status-label">Models Loaded</span>
+                <span class="status-value">{{ loadedModelCount() }} / {{ totalModelCount() }}</span>
+              </div>
+            </div>
+          }
+        </section>
+      </aside>
+
+      <main class="prediction-panel">
+        <section class="panel-section">
+          <h3>Feature Inputs</h3>
+          <p class="panel-hint">Enter values for all {{ activeFeatures().length }} features. Hover for descriptions.</p>
+          
+          @if (activeFeatures().length === 0) {
+            <app-unavailable title="No Features" reason="No features available for this configuration" />
+          } @else {
+            <div class="features-grid">
+              @for (feature of activeFeatures(); track feature) {
+                <div class="feature-input" [title]="getFeatureDescription(feature)">
+                  <label for="{{ feature }}">{{ feature }}</label>
+                  <input 
+                    type="number" 
+                    id="{{ feature }}"
+                    [value]="featureInputs()[feature]"
+                    (input)="onInputChange(feature, $event)"
+                    [class.invalid]="!isValidInput(feature)"
+                    step="any"
+                    placeholder="0"
+                  >
+                  @if (!isValidInput(feature)) {
+                    <span class="input-error">Required</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          <div class="prediction-actions">
+            <button 
+              class="btn btn-primary btn-lg"
+              (click)="submitPrediction()"
+              [disabled]="predicting() || !allInputsValid() || activeFeatures().length === 0"
+            >
+              @if (predicting()) {
+                <span class="btn-spinner"></span>
+                Predicting...
+              } @else {
+                Run Prediction
+              }
+            </button>
+            <button 
+              class="btn btn-secondary"
+              (click)="resetFeatureInputs()"
+              [disabled]="predicting()"
+            >
+              Reset to Defaults
+            </button>
+          </div>
+
+          @if (predictionError()) {
+            <div class="prediction-error">
+              {{ predictionError() }}
+            </div>
+          }
+        </section>
+
+        @if (predictionResult(); as result) {
+          <section class="panel-section result-section" [class.malware]="result.class_id === 1" [class.benign]="result.class_id === 0">
+            <h3>Prediction Result</h3>
+            
+            <div class="result-main">
+              <div class="result-badge" [class.malware]="result.class_id === 1" [class.benign]="result.class_id === 0">
+                {{ result.prediction | uppercase }}
+              </div>
+              <div class="result-confidence">
+                Confidence: {{ formatProbability(result.confidence) }}
+              </div>
+            </div>
+
+            <div class="result-probabilities">
+              <div class="prob-bar benign">
+                <span class="prob-label">Benign</span>
+                <div class="prob-track">
+                  <div class="prob-fill" [style.width.%]="result.benign_probability * 100"></div>
+                </div>
+                <span class="prob-value">{{ formatProbability(result.benign_probability) }}</span>
+              </div>
+              <div class="prob-bar malware">
+                <span class="prob-label">Malware</span>
+                <div class="prob-track">
+                  <div class="prob-fill" [style.width.%]="result.malware_probability * 100"></div>
+                </div>
+                <span class="prob-value">{{ formatProbability(result.malware_probability) }}</span>
+              </div>
+            </div>
+
+            <div class="result-meta">
+              <div class="meta-item">
+                <span class="meta-label">Configuration</span>
+                <span class="meta-value">{{ result.configuration }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Model Version</span>
+                <span class="meta-value">{{ result.model_version }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Class ID</span>
+                <span class="meta-value">{{ result.class_id }}</span>
+              </div>
+            </div>
+          </section>
+        }
+      </main>
+    </div>
+  }
+</div>

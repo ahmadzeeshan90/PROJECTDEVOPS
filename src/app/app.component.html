@@ -1,0 +1,124 @@
+<div class="shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" routerLink="/" (click)="closeMenu()" aria-label="Malware Detection Research — home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <path
+              d="M16 2.6 4.4 7.3v8.4c0 6.4 4.7 12.2 11.6 13.7 6.9-1.5 11.6-7.3 11.6-13.7V7.3L16 2.6Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M10.4 16.2h3.1l1.6-3.9 1.9 7.4 1.5-3.5h3.1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong>Malware Detection</strong>
+          <small>Deep Learning &amp; Correlation-Based Feature Selection</small>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="primary-navigation"
+        aria-label="Toggle navigation"
+      >
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav
+        id="primary-navigation"
+        class="nav"
+        [class.nav--open]="menuOpen()"
+        aria-label="Primary"
+      >
+        @for (item of navItems; track item.path) {
+          <a
+            class="nav__link"
+            [routerLink]="item.path"
+            routerLinkActive="nav__link--active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            (click)="closeMenu()"
+          >
+            {{ item.short }}
+          </a>
+        }
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <span class="brand__mark brand__mark--sm" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <path
+              d="M16 2.6 4.4 7.3v8.4c0 6.4 4.7 12.2 11.6 13.7 6.9-1.5 11.6-7.3 11.6-13.7V7.3L16 2.6Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M10.4 16.2h3.1l1.6-3.9 1.9 7.4 1.5-3.5h3.1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <div>
+          <strong>Malware Detection Using Deep Learning and Correlation-Based Feature Selection</strong>
+          <p class="small muted" style="margin: 0.35rem 0 0">
+            A static research showcase. The Angular front-end renders verified values exported
+            from the research notebook — it does not execute the Python model.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer__cols">
+        <div>
+          <h4>Explore</h4>
+          @for (item of navItems; track item.path) {
+            <a [routerLink]="item.path" (click)="closeMenu()">{{ item.label }}</a>
+          }
+        </div>
+        <div>
+          <h4>Source material</h4>
+          <a href="https://github.com/Ahmad124-1/MALWARE-_-DETECTION-_-DEEP-LEARNING" rel="noopener noreferrer" target="_blank">Repository</a>
+          <a href="https://doi.org/10.3390/sym15010123" rel="noopener noreferrer" target="_blank">Cited paper (DOI)</a>
+          <a href="https://www.mdpi.com/2073-8994/15/1/123" rel="noopener noreferrer" target="_blank">Publisher page</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer__base">
+      <span class="small muted">© {{ year }} · Research implementation of Alomari et al. (2023), <em>Symmetry</em> 15(1), 123.</span>
+      <span class="small muted">Open Access (CC BY) · Educational and research use</span>
+      <span class="small muted footer__url">
+        This site: <a [href]="canonicalUrl" rel="noopener noreferrer">{{ canonicalUrl }}</a>
+        <em>(GitHub Pages addresses are case sensitive — copy it as written.)</em>
+      </span>
+    </div>
+  </footer>
+</div>

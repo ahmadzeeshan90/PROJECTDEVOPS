@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+
+.skeleton__bar {
+  display: block;
+  height: 160px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    rgba(148, 178, 255, 0.06),
+    rgba(148, 178, 255, 0.13),
+    rgba(148, 178, 255, 0.06)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.section-head--tight {
+  margin-top: clamp(2.4rem, 5vw, 3.6rem);
+}
+
+/* --------------------------------------------------------- summary strip */
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.7rem;
+  margin-top: clamp(1.2rem, 2.5vw, 1.8rem);
+}
+
+.summary-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.summary-strip__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.summary-strip__value {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.summary-strip__delta {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+/* ---------------------------------------------------------- limitations */
+
+.limitations {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.limitation {
+  border-left: 3px solid var(--border-strong);
+}
+
+.limitation--high {
+  border-left-color: var(--warn);
+}
+
+.limitation__head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.limitation__head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.limitation p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+/* ------------------------------------------------------------- next steps */
+
+.future-list {
+  counter-reset: future;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0.8rem;
+}
+
+.future-list li {
+  counter-increment: future;
+  position: relative;
+  padding: 1rem 1.1rem 1rem 3.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+.future-list li::before {
+  content: counter(future, decimal-leading-zero);
+  position: absolute;
+  left: 1rem;
+  top: 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+}

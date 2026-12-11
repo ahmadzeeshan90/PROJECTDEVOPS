@@ -1,0 +1,308 @@
+<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Dataset explorer</p>
+      <h1>The data behind every number on this site</h1>
+      <p class="page-head__subtitle lede">
+        All statistics below are recomputed directly from the project's malware CSV by
+        <code>scripts/export_research_results.py</code>. The raw records are not published with
+        the website — only the aggregate profile below.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="grid grid--4" aria-hidden="true">
+        @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+          <div class="stat skeleton-card"><span class="skeleton__bar"></span></div>
+        }
+      </div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Dataset summary unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (dataset(); as payload) {
+      <div class="grid grid--4 stat-grid">
+        <app-metric-tile
+          label="Rows"
+          [value]="formatNumber(payload.dataset.rows)"
+          hint="Original malware CSV"
+          tone="accent"
+        />
+        <app-metric-tile
+          label="Columns"
+          [value]="formatNumber(payload.dataset.columns)"
+          hint="1 identifier, 1 target, 33 predictors"
+        />
+        <app-metric-tile
+          label="Missing values"
+          [value]="formatNumber(payload.dataset.missingValues)"
+          hint="Across every column"
+          tone="benign"
+        />
+        <app-metric-tile
+          label="Duplicate rows"
+          [value]="formatNumber(payload.dataset.duplicateRows)"
+          hint="Identical feature vectors are also unique"
+          tone="benign"
+        />
+      </div>
+
+      <div class="split-grid">
+        <article class="card card--accent">
+          <span class="card__title">Class distribution</span>
+          <p class="small muted">
+            The dataset is exactly balanced: every split is stratified on this label, so the class
+            ratio is preserved in training, validation and test.
+          </p>
+          <app-donut-chart
+            [segments]="classSegments()"
+            [centerValue]="formatNumber(payload.dataset.rows)"
+            centerLabel="rows"
+            ariaLabel="Class distribution of the malware dataset"
+            [description]="
+              'benign ' +
+              formatNumber(payload.dataset.classDistribution[0].count) +
+              ' rows, malware ' +
+              formatNumber(payload.dataset.classDistribution[1].count) +
+              ' rows.'
+            "
+          />
+        </article>
+
+        <article class="card">
+          <span class="card__title">Split strategy</span>
+          <p class="small muted">{{ payload.dataset.split.strategy }}</p>
+          <ul class="fact-list">
+            <li>
+              <span>Training</span>
+              <strong class="mono">{{ formatNumber(payload.dataset.split.train) }} rows</strong>
+            </li>
+            <li>
+              <span>Validation</span>
+              <strong class="mono">{{ formatNumber(payload.dataset.split.validation) }} rows</strong>
+            </li>
+            <li>
+              <span>Test</span>
+              <strong class="mono">{{ formatNumber(payload.dataset.split.test) }} rows</strong>
+            </li>
+            <li>
+              <span>Random seed</span>
+              <strong class="mono">{{ payload.dataset.split.randomState }}</strong>
+            </li>
+            <li>
+              <span>Constant predictors</span>
+              <strong class="mono">{{ payload.dataset.constantColumnCount }}</strong>
+            </li>
+            <li>
+              <span>Distinct identifiers</span>
+              <strong class="mono">{{ formatNumber(payload.dataset.identifierStructure.uniqueIdentifiers) }}</strong>
+            </li>
+          </ul>
+          <p class="small muted" style="margin-bottom: 0">
+            The scaler is fitted on the training rows only; the validation and test rows are
+            transformed with the same training statistics.
+          </p>
+        </article>
+      </div>
+
+      <div class="callout callout--warn">
+        <div class="callout__title">Read this before interpreting the test scores</div>
+        <p>
+          The CSV contains only
+          <strong>{{ formatNumber(payload.dataset.identifierStructure.uniqueIdentifiers) }}
+          distinct hash values</strong>, each repeated
+          {{ formatNumber(payload.dataset.identifierStructure.rowsPerIdentifierMean) }} times, and
+          every hash belongs to exactly one class
+          ({{ formatNumber(payload.dataset.identifierStructure.identifiersFullyBenign) }} benign,
+          {{ formatNumber(payload.dataset.identifierStructure.identifiersFullyMalware) }} malware).
+          A random row-level split therefore places
+          <strong>{{ formatPercent(payload.dataset.identifierStructure.randomSplitTestRowsSharingTrainHash) }}
+          of test rows</strong> in a group that the model has already seen during training. The
+          effective number of independent samples is far closer to 100 than to 100,000, and the
+          measured accuracy must be read with that in mind. The findings section treats this in
+          full.
+        </p>
+      </div>
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Refined dataset</p>
+        <h2>Before and after cleaning</h2>
+      </div>
+
+      @if (payload.refinedDataset.available) {
+        <div class="grid grid--4">
+          <app-metric-tile
+            label="Rows"
+            [value]="formatNumber(payload.refinedDataset.rows)"
+            [hint]="'source: ' + payload.refinedDataset.sourceFile"
+          />
+          <app-metric-tile
+            label="Columns"
+            [value]="formatNumber(payload.refinedDataset.columns)"
+            hint="After cleaning"
+          />
+          <app-metric-tile
+            label="Rows removed"
+            [value]="formatNumber(payload.refinedDataset.removedRows)"
+            hint="Relative to the original"
+          />
+          <app-metric-tile
+            label="Columns removed"
+            [value]="formatNumber(payload.refinedDataset.removedColumns)"
+            hint="Relative to the original"
+          />
+        </div>
+      } @else {
+        <app-unavailable
+          title="No separate refined dataset file"
+          [reason]="
+            payload.refinedDataset.reason ??
+            'The refined dataset file could not be located in the project.'
+          "
+        />
+        <div class="card card--flat refinement-notes">
+          <span class="card__title">What the notebook's cleaning step actually does</span>
+          <ul>
+            <li>Verifies that the target column has no missing or unexpected labels.</li>
+            <li>Encodes the target as <code>benign = 0</code> and <code>malware = 1</code>.</li>
+            <li>
+              Drops the <code>hash</code> column so the identifier can never become a predictor.
+            </li>
+            <li>
+              Reports the constant predictor columns
+              ({{ payload.dataset.constantColumnCount }} of them) but deliberately keeps them, because
+              the paper's feature counts are defined over all 33 predictors.
+            </li>
+          </ul>
+          <p class="small muted" style="margin-bottom: 0">
+            Because this cleaning step transforms the frame in place rather than writing a new
+            file, no separate “refined” CSV exists to compare against. A smaller refined file would
+            not automatically be a better dataset — it would only be a different dataset.
+          </p>
+        </div>
+      }
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Column profile</p>
+        <h2>Every predictor, measured</h2>
+        <p>
+          One row per column of the original file, with the range, spread, cardinality and the
+          Pearson correlation against the binary target. The correlation column is computed on the
+          complete dataset, exactly as the notebook does it — see the leakage note below.
+        </p>
+      </div>
+
+      <div class="profile-toolbar">
+        <label class="field">
+          <span class="field__label">Search columns</span>
+          <input
+            type="search"
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event)"
+            placeholder="e.g. nvcsw, map_count, millisecond"
+            aria-label="Search column names"
+          />
+        </label>
+
+        <div class="filter-group" role="group" aria-label="Filter columns">
+          <button type="button" [class.active]="filter() === 'all'" (click)="setFilter('all')">
+            All
+          </button>
+          <button
+            type="button"
+            [class.active]="filter() === 'constant'"
+            (click)="setFilter('constant')"
+          >
+            Constant
+          </button>
+          <button
+            type="button"
+            [class.active]="filter() === 'variable'"
+            (click)="setFilter('variable')"
+          >
+            Variable
+          </button>
+          <button
+            type="button"
+            [class.active]="filter() === 'correlated'"
+            (click)="setFilter('correlated')"
+          >
+            |r| ≥ 0.10
+          </button>
+        </div>
+      </div>
+
+      <p class="small muted profile-count">
+        Showing {{ filteredCount().shown }} of {{ filteredCount().total }} columns.
+      </p>
+
+      <div class="table-wrap profile-table">
+        <table class="data">
+          <caption>
+            Per-column statistics of the original malware CSV. Correlation is the point-biserial
+            Pearson coefficient against the encoded target.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Column</th>
+              <th scope="col">Constant</th>
+              <th scope="col">Min</th>
+              <th scope="col">Max</th>
+              <th scope="col">Mean</th>
+              <th scope="col">Std</th>
+              <th scope="col">Unique</th>
+              <th scope="col">Correlation</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (profile of profiles(); track profile.name) {
+              <tr>
+                <th scope="row" class="feature-name">{{ profile.name }}</th>
+                <td>
+                  @if (profile.constant) {
+                    <span class="badge badge--unavailable">constant</span>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+                <td class="num">{{ formatNumber(profile.min) }}</td>
+                <td class="num">{{ formatNumber(profile.max) }}</td>
+                <td class="num">{{ formatNumber(profile.mean) }}</td>
+                <td class="num">{{ formatNumber(profile.std) }}</td>
+                <td class="num">{{ formatNumber(profile.uniqueValues) }}</td>
+                <td class="num">
+                  {{ correlationLabel(profile.correlationWithTarget) }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-cell">No column matches the current search.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="callout__title">Feature-selection leakage, measured</div>
+        <p>
+          The notebook computes the correlation table on the whole dataset
+          <em>before</em> the train/test split, which means the test rows influence the feature
+          statistics. Recomputing the same correlations on the training rows only gives a
+          Spearman rank correlation of
+          <strong>{{ payload.dataset.correlationLeakageCheck.spearmanRankCorrelation?.toFixed(3) }}</strong>
+          and a maximum absolute difference of
+          <strong>{{ payload.dataset.correlationLeakageCheck.maxAbsoluteDifference?.toFixed(4) }}</strong>
+          against the full-data values. The leak is real in structure but negligible in effect
+          here — and it matters far less than it might appear, because the five scenarios are the
+          paper's predefined drop groups rather than sets derived from this ranking.
+        </p>
+      </div>
+        }
+      }
+    }
+  </div>
+</section>

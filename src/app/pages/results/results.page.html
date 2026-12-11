@@ -1,0 +1,263 @@
+﻿<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Experiment results</p>
+      <h1>Five configurations, measured on a held-out test split</h1>
+      <p class="page-head__subtitle lede">
+        Every figure on this page comes from the project's own results file, produced by running
+        the notebook's training and evaluation pipeline. Published paper values are shown beside
+        them and are never used in their place.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="card"><span class="skeleton__bar"></span></div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Results unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (experiments(); as payload) {
+      <div class="provenance-bar">
+        <span class="badge badge--measured"><span class="badge__dot"></span> Measured</span>
+        <span class="small muted">
+          Source: <code>{{ payload.provenance.measuredSource }}</code> â€” {{ payload.provenance.measuredSourceDescription }}
+        </span>
+      </div>
+
+      <div class="grid grid--4 stat-grid">
+        <div class="stat stat--accent">
+          <span class="stat__label">Best test accuracy</span>
+          <span class="stat__value">
+            {{ formatPercent(best()?.measured?.metrics?.accuracy ?? null, 3) }}
+          </span>
+          <span class="stat__hint">at {{ best()?.label }}</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Test split size</span>
+          <span class="stat__value">{{ formatNumber(payload.testSplitSize) }}</span>
+          <span class="stat__hint">rows, stratified, never seen in training</span>
+        </div>
+        <div class="stat stat--violet">
+          <span class="stat__label">Configurations measured</span>
+          <span class="stat__value">{{ totals()?.scenarios ?? 0 }}</span>
+          <span class="stat__hint">33 / 27 / 24 / 21 / 14 predictors</span>
+        </div>
+        <div class="stat stat--warn">
+          <span class="stat__label">Errors at the largest set</span>
+          <span class="stat__value">
+            {{
+              (active()?.measured?.confusionMatrix?.fp ?? 0) +
+              (active()?.measured?.confusionMatrix?.fn ?? 0)
+            }}
+          </span>
+          <span class="stat__hint">false positives + false negatives</span>
+        </div>
+      </div>
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Full comparison</p>
+        <h2>Measured against published</h2>
+        <p>
+          Accuracy, precision, recall, F1 and ROC-AUC for each configuration, with the raw
+          confusion-matrix counts and the difference against the paper's reported test accuracy.
+        </p>
+      </div>
+
+      <div class="table-wrap results-table">
+        <table class="data">
+          <caption>
+            Measured results from this project and the published reference values from Alomari et
+            al. (2023), transcribed in notebook cell 16.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Configuration</th>
+              <th scope="col">Features</th>
+              <th scope="col">Accuracy</th>
+              <th scope="col">Precision</th>
+              <th scope="col">Recall</th>
+              <th scope="col">F1</th>
+              <th scope="col">ROC-AUC</th>
+              <th scope="col">TN / FP / FN / TP</th>
+              <th scope="col">Î” test acc.</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (scenario of scenarios(); track scenario.id) {
+              <tr [class.row--active]="activeId() === scenario.id">
+                <th scope="row">
+                  <button type="button" class="row-select" (click)="activeId.set(scenario.id)">
+                    {{ scenario.label }}
+                  </button>
+                </th>
+                <td class="num">{{ scenario.featureCount }}</td>
+                @if (scenario.measured; as m) {
+                  <td class="num strong">{{ formatPercent(m.metrics.accuracy, 3) }}</td>
+                  <td class="num">{{ formatPercent(m.metrics.precision, 3) }}</td>
+                  <td class="num">{{ formatPercent(m.metrics.recall, 3) }}</td>
+                  <td class="num">{{ formatPercent(m.metrics.f1, 3) }}</td>
+                  <td class="num">{{ formatPercent(m.metrics.rocAuc, 3) }}</td>
+                  <td class="num small">
+                    {{ m.confusionMatrix.tn }} / {{ m.confusionMatrix.fp }} /
+                    {{ m.confusionMatrix.fn }} / {{ m.confusionMatrix.tp }}
+                  </td>
+                  <td class="num" [class.neg]="(scenario.deltaTestAccuracyPercentagePoints ?? 0) < 0">
+                    {{ scenario.deltaTestAccuracyPercentagePoints?.toFixed(2) }} pp
+                  </td>
+                } @else {
+                  <td colspan="7" class="empty-cell">Not measured</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="small muted table-note">
+        <span class="badge badge--measured"><span class="badge__dot"></span> Measured</span>
+        values come from the project's own execution.
+        <span class="badge badge--published" style="margin-left: 0.6rem"><span class="badge__dot"></span> Published</span>
+        values are reported in the source paper and appear only in the comparison charts.
+        Î” is measured test accuracy minus published test accuracy, in percentage points.
+      </p>
+
+      <div class="chart-card card">
+        <app-bar-chart
+          [categories]="categoryLabels()"
+          [series]="accuracySeries()"
+          title="Test accuracy per configuration"
+          subtitle="Measured results against the published reference, on the same 20,000-row test split."
+          [yMin]="90"
+          [yMax]="100"
+          [valueDigits]="2"
+          valueSuffix="%"
+          ariaLabel="Grouped bar chart comparing measured and published test accuracy for each configuration"
+          description="Measured accuracy is 99.985, 99.975, 99.94, 99.55 and 90.5 percent for the 33, 27, 24, 21 and 14 feature configurations. The published values are 100, 99.54, 99.91, 99.79 and 93.79 percent."
+        />
+      </div>
+
+      <div class="chart-card card">
+        <app-line-chart
+          [xLabels]="tradeOffLabels()"
+          [series]="tradeOffSeries()"
+          title="Feature count versus test accuracy"
+          subtitle="The trade-off the experiment was designed to measure. The x-axis shows the number of input features."
+          [yMin]="88"
+          [yMax]="100"
+          [valueDigits]="2"
+          valueSuffix="%"
+          ariaLabel="Line chart of test accuracy against feature count"
+          description="Accuracy stays near 99.9 percent down to 21 features and then falls to 90.5 percent at 14 features."
+        />
+      </div>
+
+      <div class="chart-card card">
+        <app-bar-chart
+          [categories]="categoryLabels()"
+          [series]="qualitySeries()"
+          title="Precision, recall and F1 per configuration"
+          subtitle="Only the 14-feature configuration shows a meaningful precision penalty: 85.98% against 99.98% recall."
+          [yMin]="80"
+          [yMax]="100"
+          [valueDigits]="2"
+          valueSuffix="%"
+          ariaLabel="Grouped bar chart of precision, recall and F1 for each configuration"
+          description="Precision, recall and F1 all stay above 99.1 percent until the 14 feature configuration, where precision drops to 85.98 percent."
+        />
+      </div>
+
+      <div class="chart-card card">
+        <app-bar-chart
+          [categories]="categoryLabels()"
+          [series]="aucSeries()"
+          title="ROC-AUC per configuration"
+          subtitle="An addition of this replication â€” the paper reports accuracy, precision, recall and F1 for these scenarios."
+          [yMin]="95"
+          [yMax]="100"
+          [valueDigits]="3"
+          valueSuffix="%"
+          ariaLabel="Bar chart of ROC-AUC for each configuration"
+          description="ROC-AUC is 100 percent, 99.999983 percent, 99.999268 percent, 99.984474 percent and 96.969693 percent."
+        />
+      </div>
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Error analysis</p>
+        <h2>Confusion matrix</h2>
+        <p>
+          The confusion matrix behind the selected configuration. Counts are printed exactly; the
+          shading uses a square-root scale so that the rare error cells stay visible next to the
+          thousands of correct ones.
+        </p>
+      </div>
+
+      <div class="filter-group matrix-picker" role="group" aria-label="Choose a configuration">
+        @for (scenario of scenarios(); track scenario.id) {
+          <button
+            type="button"
+            [class.active]="activeId() === scenario.id"
+            (click)="activeId.set(scenario.id)"
+          >
+            {{ scenario.featureCount }} features
+          </button>
+        }
+      </div>
+
+      @if (active(); as scenario) {
+        @if (scenario.measured; as m) {
+          <div class="card">
+            <app-confusion-matrix
+              [title]="scenario.label + ' â€” held-out test split'"
+              [subtitle]="
+                'Test accuracy ' +
+                formatPercent(m.metrics.accuracy, 3) +
+                ' Â· precision ' +
+                formatPercent(m.metrics.precision, 3) +
+                ' Â· recall ' +
+                formatPercent(m.metrics.recall, 3)
+              "
+              [counts]="m.confusionMatrix"
+              [ariaLabel]="'Confusion matrix for the ' + scenario.label + ' configuration'"
+              [description]="
+                'True negatives ' +
+                m.confusionMatrix.tn +
+                ', false positives ' +
+                m.confusionMatrix.fp +
+                ', false negatives ' +
+                m.confusionMatrix.fn +
+                ', true positives ' +
+                m.confusionMatrix.tp +
+                '.'
+              "
+            />
+          </div>
+        } @else {
+          <app-unavailable
+            title="Confusion matrix not available for this configuration"
+            reason="The results file has no measured entry for this feature configuration."
+          />
+        }
+      }
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Honest gaps</p>
+        <h2>What this project could not measure</h2>
+        <p>
+          These figures are not in the repository. Rather than approximating them, the site states
+          exactly what is missing and why.
+        </p>
+      </div>
+
+      <div class="grid grid--2">
+        @for (item of payload.unavailableResults; track item.item) {
+          <app-unavailable [title]="item.item" [reason]="item.reason" />
+        }
+      </div>
+        }
+      }
+    }
+  </div>
+</section>

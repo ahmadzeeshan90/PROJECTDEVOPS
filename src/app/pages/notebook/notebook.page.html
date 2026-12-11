@@ -1,0 +1,150 @@
+<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Notebook</p>
+      <h1>The research implementation, cell by cell</h1>
+      <p class="page-head__subtitle lede">
+        The notebook is the source of truth for this project. It is included in the repository, it
+        runs top to bottom without hidden state, and the website reads its structure directly from
+        the <code>.ipynb</code> file.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="card"><span class="skeleton__bar"></span></div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Notebook data unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (summary(); as payload) {
+      <div class="grid grid--4 stat-grid">
+        @for (stat of stats(); track stat.label) {
+          <div class="stat" [class.stat--accent]="stat.label === 'Saved outputs'">
+            <span class="stat__label">{{ stat.label }}</span>
+            <span class="stat__value">{{ stat.value }}</span>
+            <span class="stat__hint">{{ stat.hint }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="callout callout--warn">
+        <div class="callout__title">The notebook was committed without cell outputs</div>
+        <p style="margin-bottom: 0">
+          Every code cell in <code>{{ payload.notebook.fileName }}</code> is saved as source only —
+          there are zero stored execution outputs. That is why the numeric results on this site
+          come from a separate results file rather than from the notebook itself, and why the
+          training curves and ROC curve points cannot be shown: they were printed to a console
+          that was never saved.
+        </p>
+      </div>
+
+      <div class="notebook-layout">
+        <aside class="notebook-layout__side">
+          <div class="card">
+            <span class="card__title">Cell map</span>
+            <ol class="cell-map">
+              @for (stage of stages(); track stage.index) {
+                <li [class.cell-map__item--narrative]="stage.type === 'markdown'">
+                  <span class="cell-map__index mono">{{ stage.index }}</span>
+                  <span class="cell-map__label">
+                    {{ stage.heading || (stage.kind === 'Narrative' ? 'Research note' : 'Code cell') }}
+                  </span>
+                  <span class="cell-map__kind">{{ stage.kind }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+
+          <div class="card card--flat">
+            <span class="card__title">In the repository</span>
+            <ul class="file-list">
+              <li>
+                <code>research/</code>
+                <span>{{ payload.notebook.fileName }}</span>
+              </li>
+              <li>
+                <code>research/</code>
+                <span>Malware_DNN_Actual_Results.csv</span>
+              </li>
+              <li>
+                <code>scripts/</code>
+                <span>export_research_results.py</span>
+              </li>
+            </ul>
+            <p class="small muted" style="margin: 0.8rem 0 0">
+              The dataset itself is deliberately <strong>not</strong> committed or published. Only
+              the derived statistics reach the website.
+            </p>
+          </div>
+        </aside>
+
+        <div class="notebook-layout__main">
+          <div class="excerpt-nav" role="tablist" aria-label="Notebook excerpts">
+            @for (excerpt of excerpts(); track excerpt.cellIndex) {
+              <button
+                type="button"
+                role="tab"
+                [class.active]="activeCell() === excerpt.cellIndex"
+                [attr.aria-selected]="activeCell() === excerpt.cellIndex"
+                (click)="select(excerpt.cellIndex)"
+              >
+                {{ excerpt.caption }}
+              </button>
+            }
+          </div>
+
+          @if (activeExcerpt(); as excerpt) {
+            <article class="card card--accent">
+              <div class="excerpt-head">
+                <h3>{{ excerpt.title }}</h3>
+                <span class="badge badge--info">{{ excerpt.caption }}</span>
+              </div>
+              <app-code-block [code]="excerpt.code" [label]="excerpt.caption" />
+              <p class="small muted" style="margin: 0.9rem 0 0">
+                Read from
+                <code>research/{{ payload.notebook.fileName }}</code> at cell index
+                {{ excerpt.cellIndex }}.
+              </p>
+            </article>
+          }
+        </div>
+      </div>
+
+      <div class="section-head section-head--tight">
+        <p class="section-head__eyebrow">Reproduction</p>
+        <h2>Running the notebook yourself</h2>
+        <p>
+          The notebook expects the malware CSV next to it and a PyTorch environment. The results
+          file in the repository is the output of that pipeline; the website reads it directly
+          rather than re-running the model.
+        </p>
+      </div>
+
+      <div class="grid grid--2">
+        <article class="card card--flat">
+          <h3>Environment</h3>
+          <ul class="check-list">
+            <li><span class="dot" aria-hidden="true">•</span> Python 3 with pandas, NumPy, scikit-learn, matplotlib and seaborn</li>
+            <li><span class="dot" aria-hidden="true">•</span> PyTorch for the network, optimiser and training loop</li>
+            <li><span class="dot" aria-hidden="true">•</span> The malware CSV placed beside the notebook</li>
+          </ul>
+        </article>
+
+        <article class="card card--flat">
+          <h3>Export path to this site</h3>
+          <ul class="check-list">
+            <li><span class="dot" aria-hidden="true">•</span> Run the notebook to produce the per-scenario metrics</li>
+            <li><span class="dot" aria-hidden="true">•</span> Save the metrics as the results CSV</li>
+            <li><span class="dot" aria-hidden="true">•</span> Run <code>scripts/export_research_results.py</code> to regenerate the JSON in <code>public/data</code></li>
+            <li><span class="dot" aria-hidden="true">•</span> Build the Angular app — it consumes that JSON and nothing else</li>
+          </ul>
+        </article>
+      </div>
+        }
+      }
+    }
+  </div>
+</section>

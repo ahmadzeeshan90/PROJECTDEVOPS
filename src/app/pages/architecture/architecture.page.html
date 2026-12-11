@@ -1,0 +1,194 @@
+<section class="section">
+  <div class="container">
+    <header class="page-head">
+      <p class="page-head__eyebrow">Deep learning architecture</p>
+      <h1>The network, layer by layer</h1>
+      <p class="page-head__subtitle lede">
+        The architecture is fixed across all five experiments. Only the width of the input layer
+        changes, because only the number of input features changes.
+      </p>
+    </header>
+
+    @if (loading()) {
+      <div class="card"><span class="skeleton__bar"></span></div>
+    } @else {
+      @if (error(); as message) {
+        <div class="callout callout--warn">
+          <div class="callout__title">Architecture data unavailable</div>
+          <p>{{ message }}</p>
+        </div>
+      } @else {
+        @if (summary(); as payload) {
+      <div class="arch-layout">
+        <div class="arch-layout__main">
+          <article class="card card--accent">
+            <div class="arch-head">
+              <div>
+                <span class="card__title">Network diagram</span>
+                <p class="small muted" style="margin: 0">
+                  Select a configuration to change the input width.
+                </p>
+              </div>
+              <div class="filter-group" role="group" aria-label="Input configuration">
+                @for (option of scenarioOptions(); track option.id) {
+                  <button
+                    type="button"
+                    [class.active]="scenarioId() === option.id"
+                    (click)="scenarioId.set(option.id)"
+                  >
+                    {{ option.featureCount }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="arch-diagram" role="img"
+              [attr.aria-label]="
+                'Diagram of the feed-forward network: an input layer of ' +
+                inputSize() +
+                ' features, six dense layers of 50 ReLU units, and a final dense layer with 2 softmax outputs.'
+              ">
+              <div class="arch-node arch-node--input">
+                <span class="arch-node__label">Input</span>
+                <span class="arch-node__value mono">{{ inputSize() }} features</span>
+                <span class="arch-node__note">scaled with the training-set StandardScaler</span>
+              </div>
+
+              @for (layer of layers(); track layer.index) {
+                <div class="arch-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M12 3v17M6.5 14.5 12 20l5.5-5.5" fill="none" stroke="currentColor"
+                      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+
+                <div class="arch-node" [class.arch-node--output]="layer.isOutput">
+                  <span class="arch-node__label">
+                    Layer {{ layer.index }} · {{ layer.type }}
+                  </span>
+                  <span class="arch-node__value mono">
+                    {{ layer.units }}
+                    @if (layer.activation !== '—') {
+                      <em>{{ layer.activation }}</em>
+                    }
+                  </span>
+                  <span class="arch-node__note">{{ layer.detail }}</span>
+                </div>
+              }
+
+              <div class="arch-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M12 3v17M6.5 14.5 12 20l5.5-5.5" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+
+              <div class="arch-node arch-node--classes">
+                <span class="arch-node__label">Output classes</span>
+                <div class="class-row">
+                  <span class="class-pill class-pill--benign">benign (0)</span>
+                  <span class="class-pill class-pill--malware">malware (1)</span>
+                </div>
+                <span class="arch-node__note">
+                  argmax of the two softmax probabilities is the predicted label
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="card__title">Layer table</span>
+            <div class="table-wrap">
+              <table class="data">
+                <caption>
+                  The stack declared in notebook cell 9 and built with
+                  <code>torch.nn.Sequential</code>.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Units</th>
+                    <th scope="col">Activation</th>
+                    <th scope="col">Parameters</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (layer of layers(); track layer.index) {
+                    <tr>
+                      <th scope="row" class="mono">{{ layer.index }}</th>
+                      <td>{{ layer.type }}</td>
+                      <td class="mono">{{ layer.units }}</td>
+                      <td>{{ layer.activation }}</td>
+                      <td class="num">
+                        {{ layer.params?.toLocaleString('en-US') }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="small muted" style="margin: 0.9rem 0 0">
+              Parameter counts are derived arithmetically from the declared layer shapes
+              (weights plus biases). They are not measured values, and they change only in the first
+              layer as the input width changes.
+            </p>
+          </article>
+        </div>
+
+        <aside class="arch-layout__side">
+          <div class="card">
+            <span class="card__title">Training configuration</span>
+            @if (training(); as t) {
+              <ul class="fact-list">
+                <li><span>Framework</span><strong class="mono">{{ t.framework }}</strong></li>
+                <li><span>Loss</span><strong class="mono">{{ t.loss }}</strong></li>
+                <li><span>Optimizer</span><strong class="mono">{{ t.optimizer }}</strong></li>
+                <li><span>Learning rate</span><strong class="mono">{{ t.learningRate }}</strong></li>
+                <li><span>Batch size</span><strong class="mono">{{ t.batchSize }}</strong></li>
+                <li><span>Epochs</span><strong class="mono">{{ t.epochs }}</strong></li>
+                <li><span>Random seed</span><strong class="mono">{{ t.randomSeed }}</strong></li>
+              </ul>
+            }
+          </div>
+
+          <div class="card stat stat--violet" style="border-radius: var(--radius-lg)">
+            <span class="stat__label">Trainable parameters</span>
+            <span class="stat__value">{{ totalParameters().toLocaleString('en-US') }}</span>
+            <span class="stat__hint">
+              @if (parameterDelta() === 0) {
+                Baseline 33-feature configuration.
+              } @else {
+                {{ parameterDelta() | number: '+1-1' }} parameters against the 33-feature baseline.
+              }
+            </span>
+          </div>
+
+          @if (architecture(); as a) {
+            <div class="card card--flat">
+              <span class="card__title">How the output is produced</span>
+              <p class="small">{{ a.implementation }}</p>
+              <p class="small muted" style="margin-bottom: 0">
+                The final <code>Linear(50, 2)</code> layer emits raw logits.
+                <code>torch.softmax(logits, dim=1)</code> turns them into the probability of the
+                malware class, and the ROC-AUC metric is computed from that probability. During
+                training, <code>CrossEntropyLoss</code> consumes the logits directly.
+              </p>
+            </div>
+          }
+
+          <div class="callout callout--warn">
+            <div class="callout__title">What the web page does not do</div>
+            <p style="margin-bottom: 0">
+              This site is a static Angular application. It does not run PyTorch, does not load the
+              trained weights and does not classify anything you submit. The network described
+              here is the one that was trained in the notebook, shown for review.
+            </p>
+          </div>
+        </aside>
+      </div>
+        }
+      }
+    }
+  </div>
+</section>

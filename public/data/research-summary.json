@@ -1,0 +1,379 @@
+{
+  "title": "Malware Detection Using Deep Learning and Correlation-Based Feature Selection",
+  "subtitle": "A PyTorch replication of Alomari et al. (2023) that measures how far the input feature space can be reduced before binary malware classification degrades.",
+  "tags": [
+    "Cybersecurity",
+    "Deep Learning",
+    "Feature Selection",
+    "Malware Classification"
+  ],
+  "reference": {
+    "title": "Malware Detection Using Deep Learning and Correlation-Based Feature Selection",
+    "authors": [
+      "Esraa Saleh Alomari",
+      "Riyadh Rahef Nuiaa",
+      "Zaid Abdi Alkareem Alyasseri",
+      "Husam Jasim Mohammed",
+      "Nor Samsiah Sani",
+      "Mohd Isrul Esa",
+      "Bashaer Abbuod Musawi"
+    ],
+    "journal": "Symmetry",
+    "year": 2023,
+    "volume": "15",
+    "issue": "1",
+    "articleNumber": "123",
+    "doi": "10.3390/sym15010123",
+    "doiUrl": "https://doi.org/10.3390/sym15010123",
+    "license": "Open Access (CC BY, as published by MDPI)"
+  },
+  "methodology": {
+    "objective": "Classify Windows malware execution records as benign or malware using a deep neural network, and measure the accuracy cost of progressively smaller correlation-based feature configurations.",
+    "targetVariable": "classification",
+    "classMapping": {
+      "benign": 0,
+      "malware": 1
+    },
+    "identifierExcluded": "hash",
+    "preprocessing": [
+      "Load the raw CSV with pandas.",
+      "Verify that the target has no missing values and encode benign=0, malware=1.",
+      "Drop the hash identifier column so it cannot be used as a predictor.",
+      "Report constant predictor columns.",
+      "Fit a StandardScaler on the training split only and transform the validation and test splits."
+    ],
+    "featureSelection": "Pearson correlation with the binary target is computed and ranked, and the paper's four cumulative drop groups are applied to produce the 33 / 27 / 24 / 21 / 14 feature configurations.",
+    "splitStrategy": "80/20 stratified train-test, then 20% of train held out for validation",
+    "splitSizes": {
+      "train": 64000,
+      "validation": 16000,
+      "test": 20000
+    },
+    "architecture": {
+      "summary": "Six fully connected ReLU layers with 50 units each, followed by a two-unit softmax output layer.",
+      "layers": [
+        {
+          "index": 1,
+          "type": "Dense",
+          "units": "n_features",
+          "activation": "—"
+        },
+        {
+          "index": 2,
+          "type": "Dense",
+          "units": 50,
+          "activation": "ReLU"
+        },
+        {
+          "index": 3,
+          "type": "Dense",
+          "units": 50,
+          "activation": "ReLU"
+        },
+        {
+          "index": 4,
+          "type": "Dense",
+          "units": 50,
+          "activation": "ReLU"
+        },
+        {
+          "index": 5,
+          "type": "Dense",
+          "units": 50,
+          "activation": "ReLU"
+        },
+        {
+          "index": 6,
+          "type": "Dense",
+          "units": 50,
+          "activation": "ReLU"
+        },
+        {
+          "index": 7,
+          "type": "Dense",
+          "units": 50,
+          "activation": "ReLU"
+        },
+        {
+          "index": 8,
+          "type": "Dense",
+          "units": 2,
+          "activation": "Softmax"
+        }
+      ],
+      "hiddenLayers": 6,
+      "hiddenUnits": 50,
+      "outputUnits": 2,
+      "outputActivation": "Softmax",
+      "implementation": "PyTorch nn.Sequential of Linear/ReLU blocks. The final Linear layer emits logits and torch.softmax is applied at inference; CrossEntropyLoss consumes the logits directly during training."
+    },
+    "training": {
+      "loss": "CrossEntropyLoss (sparse categorical cross-entropy)",
+      "optimizer": "Adam",
+      "learningRate": 0.001,
+      "batchSize": 100,
+      "epochs": 20,
+      "randomSeed": 42,
+      "framework": "PyTorch",
+      "documentedInPaper": [
+        "80/20 train/test split",
+        "20% of the training set used for validation",
+        "batch size 100",
+        "Adam optimizer",
+        "20 epochs",
+        "sparse categorical cross-entropy",
+        "six 50-unit ReLU dense layers with a 2-unit softmax output"
+      ],
+      "implementationChoicesNotInPaper": [
+        "StandardScaler fitted on the training split only (the paper does not clearly document a scaling procedure).",
+        "random_state=42 (the paper does not clearly document a random seed).",
+        "Stratified splitting (the paper states an 80/20 split but not that it is stratified)."
+      ]
+    },
+    "evaluationMetrics": [
+      {
+        "name": "Accuracy",
+        "description": "Share of held-out rows the model classifies correctly."
+      },
+      {
+        "name": "Precision",
+        "description": "Share of predicted-malware rows that are truly malware."
+      },
+      {
+        "name": "Recall",
+        "description": "Share of truly malware rows that the model detects."
+      },
+      {
+        "name": "F1-score",
+        "description": "Harmonic mean of precision and recall."
+      },
+      {
+        "name": "ROC-AUC",
+        "description": "Ranking quality of the malware probability score across all thresholds. This metric is an addition of this replication; the paper reports accuracy, precision, recall and F1."
+      }
+    ]
+  },
+  "notebook": {
+    "fileName": "Malware_Detection_Paper_Replication.ipynb",
+    "available": true,
+    "cellCount": 21,
+    "codeCellCount": 19,
+    "markdownCellCount": 2,
+    "hasSavedOutputs": false,
+    "savedOutputCount": 0,
+    "stages": [
+      {
+        "index": 0,
+        "type": "markdown",
+        "heading": "Malware Detection Using Deep Learning and Correlation-Based Feature Selection",
+        "lines": 14
+      },
+      {
+        "index": 1,
+        "type": "code",
+        "heading": "1. Import libraries",
+        "lines": 25
+      },
+      {
+        "index": 2,
+        "type": "code",
+        "heading": "2. Load dataset",
+        "lines": 6
+      },
+      {
+        "index": 3,
+        "type": "code",
+        "heading": "3. Dataset inspection",
+        "lines": 19
+      },
+      {
+        "index": 4,
+        "type": "code",
+        "heading": "4. Data cleaning",
+        "lines": 23
+      },
+      {
+        "index": 5,
+        "type": "code",
+        "heading": "5. Exploratory analysis",
+        "lines": 9
+      },
+      {
+        "index": 6,
+        "type": "code",
+        "heading": "6. Correlation-based feature selection",
+        "lines": 36
+      },
+      {
+        "index": 7,
+        "type": "code",
+        "heading": "Feature selection decision table",
+        "lines": 8
+      },
+      {
+        "index": 8,
+        "type": "code",
+        "heading": "7. Train/test split",
+        "lines": 22
+      },
+      {
+        "index": 9,
+        "type": "code",
+        "heading": "8. Feature scaling / encoding",
+        "lines": 19
+      },
+      {
+        "index": 10,
+        "type": "code",
+        "heading": "9. Build model",
+        "lines": 31
+      },
+      {
+        "index": 11,
+        "type": "code",
+        "heading": "10. Train model",
+        "lines": 62
+      },
+      {
+        "index": 12,
+        "type": "code",
+        "heading": "Run one scenario",
+        "lines": 2
+      },
+      {
+        "index": 13,
+        "type": "code",
+        "heading": "11. Evaluate model",
+        "lines": 28
+      },
+      {
+        "index": 14,
+        "type": "code",
+        "heading": "12. Confusion matrix",
+        "lines": 13
+      },
+      {
+        "index": 15,
+        "type": "code",
+        "heading": "13. Training graphs",
+        "lines": 30
+      },
+      {
+        "index": 16,
+        "type": "code",
+        "heading": "14. Save model",
+        "lines": 19
+      },
+      {
+        "index": 17,
+        "type": "code",
+        "heading": "15. Run all five paper feature-selection scenarios",
+        "lines": 25
+      },
+      {
+        "index": 18,
+        "type": "code",
+        "heading": "16. Comparison with paper",
+        "lines": 26
+      },
+      {
+        "index": 19,
+        "type": "code",
+        "heading": "Optional leakage-controlled analysis: split by hash",
+        "lines": 20
+      },
+      {
+        "index": 20,
+        "type": "markdown",
+        "heading": "Academic conclusion",
+        "lines": 5
+      }
+    ],
+    "codeCells": [
+      {
+        "index": 1,
+        "source": "# 1. Import libraries\nimport os\nimport random\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nfrom sklearn.model_selection import train_test_split, GroupShuffleSplit\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import (\n    accuracy_score, precision_score, recall_score, f1_score,\n    roc_auc_score, confusion_matrix, classification_report, roc_curve\n)\n\nimport torch\nfrom torch import nn\nfrom torch.utils.data import TensorDataset, DataLoader\n\nSEED = 42\nrandom.seed(SEED)\nnp.random.seed(SEED)\ntorch.manual_seed(SEED)\n\nprint(\"PyTorch:\", torch.__version__)"
+      },
+      {
+        "index": 2,
+        "source": "# 2. Load dataset\nCSV_PATH = \"Malware dataset.csv\"  # change if your file has another path\ndf = pd.read_csv(CSV_PATH)\n\nprint(\"Shape:\", df.shape)\ndisplay(df.head())"
+      },
+      {
+        "index": 3,
+        "source": "# 3. Dataset inspection\nprint(\"Rows:\", len(df))\nprint(\"Columns:\", len(df.columns))\nprint(\"\\nColumn names:\")\nfor c in df.columns:\n    print(c)\n\nprint(\"\\nData types:\")\ndisplay(df.dtypes.to_frame(\"dtype\"))\n\nprint(\"\\nMissing values:\")\ndisplay(df.isna().sum().to_frame(\"missing\").query(\"missing > 0\"))\n\nprint(\"\\nDuplicate rows:\", df.duplicated().sum())\n\nprint(\"\\nClass distribution:\")\ndisplay(df[\"classification\"].value_counts(dropna=False))\n\nprint(\"\\nUnique hashes:\", df[\"hash\"].nunique())"
+      },
+      {
+        "index": 4,
+        "source": "# 4. Data cleaning\n\n# Paper preprocessing says to check special/missing values, encode the target,\n# and drop hash. The uploaded dataset has no missing values.\nprint(\"Missing values before cleaning:\", df.isna().sum().sum())\n\n# Encode target\ndf[\"classification\"] = df[\"classification\"].map({\"benign\": 0, \"malware\": 1})\n\nif df[\"classification\"].isna().any():\n    raise ValueError(\"Unexpected target labels found.\")\n\n# Drop identifier/hash from predictive features\nX = df.drop(columns=[\"hash\", \"classification\"]).copy()\ny = df[\"classification\"].astype(int).to_numpy()\n\n# Report constant features but retain them for the primary paper-replication\n# experiment because the paper's feature counts are based on 33 predictors.\nconstant_features = [c for c in X.columns if X[c].nunique(dropna=False) <= 1]\n\nprint(\"Constant features:\")\nprint(constant_features)\nprint(\"Number of predictors after dropping hash:\", X.shape[1])"
+      },
+      {
+        "index": 5,
+        "source": "# 5. Exploratory analysis\ndisplay(X.describe().T)\n\nplt.figure(figsize=(7,4))\nsns.countplot(x=df[\"classification\"].map({0:\"benign\",1:\"malware\"}))\nplt.title(\"Class Distribution\")\nplt.xlabel(\"Class\")\nplt.ylabel(\"Count\")\nplt.show()"
+      },
+      {
+        "index": 6,
+        "source": "# 6. Correlation-based feature selection\n\n# Pearson correlation is appropriate here because the predictors are numerical\n# and the target is binary (the Pearson binary-target correlation is the\n# point-biserial correlation).\n\n# IMPORTANT: for leakage-controlled feature selection, compute this on the\n# training portion only. The paper's predefined feature groups are reproduced\n# below exactly.\n\npaper_corr = X.join(df[\"classification\"]).corr(numeric_only=True)[\"classification\"]              .drop(\"classification\").sort_values(key=lambda s: s.abs(), ascending=False)\n\ncorrelation_table = paper_corr.rename(\"Correlation with target\").reset_index()\ncorrelation_table.columns = [\"Feature\", \"Correlation with target\"]\n\n# Paper's four cumulative drop groups\ndrop_1 = [\n    \"vm_truncate_count\",\"shared_vm\",\"exec_vm\",\"nvcsw\",\"maj_flt\",\"utime\"\n]\ndrop_2 = drop_1 + [\"static_prio\",\"map_count\",\"end_data\"]\ndrop_3 = drop_2 + [\"nivcsw\",\"fs_excl_counter\",\"reserved_vm\"]\ndrop_4 = drop_3 + [\n    \"mm_users\",\"state\",\"total_vm\",\"free_area_cache\",\"stime\",\"gtime\",\"millisecond\"\n]\n\nall_features = list(X.columns)\nfeature_sets = {\n    \"33\": all_features,\n    \"27\": [c for c in all_features if c not in drop_1],\n    \"24\": [c for c in all_features if c not in drop_2],\n    \"21\": [c for c in all_features if c not in drop_3],\n    \"14\": [c for c in all_features if c not in drop_4],\n}\n\nprint(\"Feature counts:\", {k: len(v) for k,v in feature_sets.items()})\ndisplay(correlation_table)"
+      },
+      {
+        "index": 7,
+        "source": "# Feature selection decision table\ndecision = correlation_table.copy()\ndecision[\"Selected_33\"] = decision[\"Feature\"].isin(feature_sets[\"33\"])\ndecision[\"Selected_27\"] = decision[\"Feature\"].isin(feature_sets[\"27\"])\ndecision[\"Selected_24\"] = decision[\"Feature\"].isin(feature_sets[\"24\"])\ndecision[\"Selected_21\"] = decision[\"Feature\"].isin(feature_sets[\"21\"])\ndecision[\"Selected_14\"] = decision[\"Feature\"].isin(feature_sets[\"14\"])\ndisplay(decision)"
+      },
+      {
+        "index": 8,
+        "source": "# 7. Train/test split\n\n# The paper evaluates an 80/20 split. Stratification preserves the balanced\n# malware/benign class distribution.\ntrain_idx, test_idx = train_test_split(\n    np.arange(len(df)),\n    test_size=0.20,\n    stratify=y,\n    random_state=SEED\n)\n\n# 20% of the training set becomes validation data, matching the paper.\ntrain_idx, val_idx = train_test_split(\n    train_idx,\n    test_size=0.20,\n    stratify=y[train_idx],\n    random_state=SEED\n)\n\nprint(\"Training:\", len(train_idx))\nprint(\"Validation:\", len(val_idx))\nprint(\"Test:\", len(test_idx))"
+      },
+      {
+        "index": 9,
+        "source": "# 8. Feature scaling / encoding\n\n# No categorical predictors are present after dropping hash and the target.\n# StandardScaler is fit ONLY on the training data to prevent test leakage.\n#\n# This scaler is an explicit reproducibility/stability choice because the paper\n# does not clearly specify a scaling procedure.\n\ndef prepare_arrays(features):\n    scaler = StandardScaler()\n    X_train = scaler.fit_transform(df.iloc[train_idx][features]).astype(np.float32)\n    X_val   = scaler.transform(df.iloc[val_idx][features]).astype(np.float32)\n    X_test  = scaler.transform(df.iloc[test_idx][features]).astype(np.float32)\n\n    y_train = y[train_idx]\n    y_val   = y[val_idx]\n    y_test  = y[test_idx]\n\n    return X_train, X_val, X_test, y_train, y_val, y_test, scaler"
+      },
+      {
+        "index": 10,
+        "source": "# 9. Build model\n\nclass PaperDNN(nn.Module):\n    def __init__(self, n_features):\n        super().__init__()\n\n        # Paper description:\n        # first Dense layer + five further hidden Dense layers, 50 ReLU units each\n        # followed by a two-output softmax layer.\n        layers = [\n            nn.Linear(n_features, 50),\n            nn.ReLU(),\n        ]\n\n        for _ in range(5):\n            layers.extend([\n                nn.Linear(50, 50),\n                nn.ReLU()\n            ])\n\n        layers.append(nn.Linear(50, 2))\n        self.network = nn.Sequential(*layers)\n\n    def forward(self, x):\n        return self.network(x)\n\ndef build_model(n_features):\n    return PaperDNN(n_features)\n\nmodel = build_model(len(feature_sets[\"33\"]))\nprint(model)"
+      },
+      {
+        "index": 11,
+        "source": "# 10. Train model\n\ndef train_model(features, epochs=20, batch_size=100, lr=0.001):\n    X_train, X_val, X_test, y_train, y_val, y_test, scaler = prepare_arrays(features)\n\n    model = build_model(len(features))\n    optimizer = torch.optim.Adam(model.parameters(), lr=lr)\n    criterion = nn.CrossEntropyLoss()\n\n    train_ds = TensorDataset(\n        torch.tensor(X_train),\n        torch.tensor(y_train, dtype=torch.long)\n    )\n    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)\n\n    history = {\n        \"loss\": [],\n        \"accuracy\": [],\n        \"val_loss\": [],\n        \"val_accuracy\": []\n    }\n\n    for epoch in range(epochs):\n        model.train()\n        running_loss = 0.0\n        correct = 0\n        total = 0\n\n        for xb, yb in train_loader:\n            optimizer.zero_grad()\n            logits = model(xb)\n            loss = criterion(logits, yb)\n            loss.backward()\n            optimizer.step()\n\n            running_loss += loss.item() * len(yb)\n            correct += (logits.argmax(dim=1) == yb).sum().item()\n            total += len(yb)\n\n        model.eval()\n        with torch.no_grad():\n            val_logits = model(torch.tensor(X_val))\n            val_loss = criterion(\n                val_logits,\n                torch.tensor(y_val, dtype=torch.long)\n            ).item()\n            val_pred = val_logits.argmax(dim=1).numpy()\n\n        history[\"loss\"].append(running_loss / total)\n        history[\"accuracy\"].append(correct / total)\n        history[\"val_loss\"].append(val_loss)\n        history[\"val_accuracy\"].append(accuracy_score(y_val, val_pred))\n\n        print(\n            f\"Epoch {epoch+1:02d}/{epochs} | \"\n            f\"loss={history['loss'][-1]:.4f} | \"\n            f\"acc={history['accuracy'][-1]:.4f} | \"\n            f\"val_loss={val_loss:.4f} | \"\n            f\"val_acc={history['val_accuracy'][-1]:.4f}\"\n        )\n\n    return model, scaler, history, (X_test, y_test)"
+      },
+      {
+        "index": 12,
+        "source": "# Run one scenario\nmodel, scaler, history, test_data = train_model(feature_sets[\"33\"])"
+      },
+      {
+        "index": 13,
+        "source": "# 11. Evaluate model\n\ndef evaluate_model(model, scaler, features, test_data):\n    X_test, y_test = test_data\n\n    model.eval()\n    with torch.no_grad():\n        logits = model(torch.tensor(X_test))\n        probabilities = torch.softmax(logits, dim=1)[:,1].numpy()\n        predictions = logits.argmax(dim=1).numpy()\n\n    metrics = {\n        \"Accuracy\": accuracy_score(y_test, predictions),\n        \"Precision\": precision_score(y_test, predictions, zero_division=0),\n        \"Recall\": recall_score(y_test, predictions, zero_division=0),\n        \"F1-score\": f1_score(y_test, predictions, zero_division=0),\n        \"ROC-AUC\": roc_auc_score(y_test, probabilities)\n    }\n\n    print(pd.DataFrame(metrics.items(), columns=[\"Metric\",\"Score\"]))\n    print(\"\\nClassification report:\")\n    print(classification_report(y_test, predictions, target_names=[\"benign\",\"malware\"]))\n\n    return predictions, probabilities, metrics\n\npredictions, probabilities, metrics = evaluate_model(\n    model, scaler, feature_sets[\"33\"], test_data\n)"
+      },
+      {
+        "index": 14,
+        "source": "# 12. Confusion matrix\ncm = confusion_matrix(test_data[1], predictions)\n\nplt.figure(figsize=(5,4))\nsns.heatmap(\n    cm, annot=True, fmt=\"d\", cmap=\"Blues\",\n    xticklabels=[\"benign\",\"malware\"],\n    yticklabels=[\"benign\",\"malware\"]\n)\nplt.xlabel(\"Predicted\")\nplt.ylabel(\"Actual\")\nplt.title(\"Confusion Matrix\")\nplt.show()"
+      },
+      {
+        "index": 15,
+        "source": "# 13. Training graphs\n\nplt.figure(figsize=(7,4))\nplt.plot(history[\"accuracy\"], label=\"Training accuracy\")\nplt.plot(history[\"val_accuracy\"], label=\"Validation accuracy\")\nplt.xlabel(\"Epoch\")\nplt.ylabel(\"Accuracy\")\nplt.title(\"Training and Validation Accuracy\")\nplt.legend()\nplt.show()\n\nplt.figure(figsize=(7,4))\nplt.plot(history[\"loss\"], label=\"Training loss\")\nplt.plot(history[\"val_loss\"], label=\"Validation loss\")\nplt.xlabel(\"Epoch\")\nplt.ylabel(\"Loss\")\nplt.title(\"Training and Validation Loss\")\nplt.legend()\nplt.show()\n\nfpr, tpr, _ = roc_curve(test_data[1], probabilities)\n\nplt.figure(figsize=(6,5))\nplt.plot(fpr, tpr, label=f\"ROC-AUC = {roc_auc_score(test_data[1], probabilities):.4f}\")\nplt.plot([0,1], [0,1], \"--\")\nplt.xlabel(\"False Positive Rate\")\nplt.ylabel(\"True Positive Rate\")\nplt.title(\"ROC Curve\")\nplt.legend()\nplt.show()"
+      },
+      {
+        "index": 16,
+        "source": "# 14. Save model\n\nos.makedirs(\"saved_models\", exist_ok=True)\n\ntorch.save(\n    {\n        \"model_state_dict\": model.state_dict(),\n        \"features\": feature_sets[\"33\"],\n        \"seed\": SEED,\n        \"architecture\": \"6 Dense(50, ReLU) layers + Dense(2, Softmax-equivalent logits)\"\n    },\n    \"saved_models/malware_dnn_33_features.pt\"\n)\n\n# Save the scaler parameters needed for inference\nnp.save(\"saved_models/malware_dnn_33_mean.npy\", scaler.mean_)\nnp.save(\"saved_models/malware_dnn_33_scale.npy\", scaler.scale_)\n\nprint(\"Model and preprocessing parameters saved.\")"
+      },
+      {
+        "index": 17,
+        "source": "# 15. Run all five paper feature-selection scenarios\n\nall_results = []\n\nfor scenario, features in feature_sets.items():\n    print(f\"\\n===== Scenario: {scenario} features =====\")\n    model, scaler, history, test_data = train_model(\n        features,\n        epochs=20,\n        batch_size=100,\n        lr=0.001\n    )\n\n    pred, prob, metrics = evaluate_model(model, scaler, features, test_data)\n\n    row = {\n        \"Scenario\": f\"{scenario} features\",\n        \"Features\": len(features),\n        **metrics\n    }\n    all_results.append(row)\n\nresults_df = pd.DataFrame(all_results)\ndisplay(results_df)\nresults_df.to_csv(\"malware_dnn_results.csv\", index=False)"
+      },
+      {
+        "index": 18,
+        "source": "# 16. Comparison with paper\n\npaper_table = pd.DataFrame({\n    \"Scenario\": [\"33 features\",\"27 features\",\"24 features\",\"21 features\",\"14 features\"],\n    \"Paper validation accuracy (%)\": [99.99,99.92,99.95,99.75,94.15],\n    \"Paper test accuracy (%)\": [100,99.54,99.91,99.79,93.79],\n    \"Paper precision (%)\": [100,100,99.9,99.8,93.9],\n    \"Paper recall (%)\": [100,100,99.9,99.8,93.8],\n    \"Paper F1 (%)\": [100,100,99.9,99.8,93.8],\n})\n\ndisplay(paper_table)\n\n# Merge your measured results with the paper results\ncomparison = paper_table.merge(results_df, on=\"Scenario\", how=\"left\")\ndisplay(comparison)\n\nprint(\"\"\"\nInterpretation:\n1. Paper values are published values and are never substituted for our measured results.\n2. Our implementation uses StandardScaler fit only on training data and seed=42;\n   the paper does not clearly document those choices.\n3. Our ROC-AUC is an additional metric; the paper reports accuracy, precision,\n   recall, and F1-score rather than ROC-AUC for these scenarios.\n4. Small differences are therefore expected even when the dataset and architecture match.\n\"\"\")"
+      },
+      {
+        "index": 19,
+        "source": "# Optional leakage-controlled analysis: split by hash\n\n# This is NOT the primary paper replication. It checks whether the same hash/sample\n# group can cross train and test boundaries.\n\ngroups = df[\"hash\"].to_numpy()\n\ngss = GroupShuffleSplit(n_splits=1, test_size=0.20, random_state=SEED)\ngroup_train, group_test = next(gss.split(X, y, groups=groups))\n\nprint(\"Group-aware train rows:\", len(group_train))\nprint(\"Group-aware test rows:\", len(group_test))\nprint(\"Train hashes:\", df.iloc[group_train][\"hash\"].nunique())\nprint(\"Test hashes:\", df.iloc[group_test][\"hash\"].nunique())\nprint(\"Hash overlap:\", len(\n    set(df.iloc[group_train][\"hash\"]) & set(df.iloc[group_test][\"hash\"])\n))\n\n# Use this experiment separately in the report. Do not mix its scores with the\n# paper-replication scores."
+      }
+    ]
+  },
+  "projectFacts": {
+    "datasetRows": 100000,
+    "datasetColumns": 35,
+    "predictorFeatures": 33,
+    "experiments": 5,
+    "modelType": "Feed-forward deep neural network (PyTorch)",
+    "uniqueIdentifiers": 100
+  }
+}

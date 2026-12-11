@@ -1,0 +1,229 @@
+:host {
+  display: block;
+}
+
+.skeleton__bar {
+  display: block;
+  height: 180px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    rgba(148, 178, 255, 0.06),
+    rgba(148, 178, 255, 0.13),
+    rgba(148, 178, 255, 0.06)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.page-head code {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  background: rgba(148, 178, 255, 0.08);
+  color: #a8c8f0;
+}
+
+.stat-grid {
+  margin-bottom: 1.2rem;
+}
+
+.notebook-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+  gap: clamp(1rem, 2.2vw, 1.5rem);
+  align-items: start;
+  margin-top: clamp(1.4rem, 3vw, 2rem);
+}
+
+.notebook-layout__side,
+.notebook-layout__main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 1.8vw, 1.2rem);
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------ cell map */
+
+.cell-map {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 460px;
+  overflow-y: auto;
+  counter-reset: none;
+}
+
+.cell-map li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.38rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.cell-map li:last-child {
+  border-bottom: none;
+}
+
+.cell-map__index {
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+
+.cell-map__label {
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-map__kind {
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.cell-map__item--narrative .cell-map__index {
+  color: var(--accent-violet);
+}
+
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+}
+
+.file-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.file-list code {
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.file-list span {
+  color: var(--text-dim);
+}
+
+/* ---------------------------------------------------------- excerpt nav */
+
+.excerpt-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  align-self: flex-start;
+}
+
+.excerpt-nav button {
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.36rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.excerpt-nav button:hover {
+  color: var(--text);
+}
+
+.excerpt-nav button.active {
+  background: rgba(76, 201, 240, 0.16);
+  color: var(--accent);
+}
+
+.excerpt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.excerpt-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.notebook-layout__main app-code-block {
+  display: block;
+}
+
+.notebook-layout__main .code-block {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.section-head--tight {
+  margin-top: clamp(2.2rem, 4.5vw, 3.4rem);
+}
+
+.check-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.check-list li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.check-list code {
+  font-size: 0.78rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 5px;
+  background: rgba(148, 178, 255, 0.08);
+  color: #a8c8f0;
+}
+
+.dot {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 980px) {
+  .notebook-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cell-map {
+    max-height: 280px;
+  }
+}

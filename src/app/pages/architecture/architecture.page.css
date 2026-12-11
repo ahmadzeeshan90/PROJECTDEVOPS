@@ -1,0 +1,215 @@
+:host {
+  display: block;
+}
+
+.skeleton__bar {
+  display: block;
+  height: 260px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    rgba(148, 178, 255, 0.06),
+    rgba(148, 178, 255, 0.13),
+    rgba(148, 178, 255, 0.06)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.arch-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+  gap: clamp(1rem, 2.2vw, 1.5rem);
+  align-items: start;
+}
+
+.arch-layout__main,
+.arch-layout__side {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 1.8vw, 1.2rem);
+  min-width: 0;
+}
+
+.arch-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.arch-head .card__title {
+  margin-bottom: 0.2rem;
+}
+
+.filter-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.filter-group button {
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.34rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.filter-group button:hover {
+  color: var(--text);
+}
+
+.filter-group button.active {
+  background: rgba(76, 201, 240, 0.16);
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------ diagram */
+
+.arch-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.1rem;
+}
+
+.arch-node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(148, 178, 255, 0.07), rgba(148, 178, 255, 0.02));
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.arch-node:hover {
+  border-color: var(--border-strong);
+  transform: translateX(3px);
+}
+
+.arch-node--input {
+  border-color: rgba(76, 201, 240, 0.35);
+  background: linear-gradient(135deg, rgba(76, 201, 240, 0.12), rgba(76, 201, 240, 0.03));
+}
+
+.arch-node--output {
+  border-color: rgba(139, 123, 247, 0.4);
+  background: linear-gradient(135deg, rgba(139, 123, 247, 0.13), rgba(139, 123, 247, 0.03));
+}
+
+.arch-node--classes {
+  border-color: rgba(52, 211, 153, 0.32);
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.09), rgba(52, 211, 153, 0.02));
+}
+
+.arch-node__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.arch-node__value {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.arch-node__value em {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 0.08rem 0.4rem;
+  border-radius: 5px;
+  background: rgba(76, 201, 240, 0.12);
+  border: 1px solid rgba(76, 201, 240, 0.24);
+}
+
+.arch-node__note {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+}
+
+.arch-arrow {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  color: rgba(148, 178, 255, 0.35);
+}
+
+.arch-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.class-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.25rem 0;
+}
+
+.class-pill {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+}
+
+.class-pill--benign {
+  color: var(--benign);
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.1);
+}
+
+.class-pill--malware {
+  color: var(--malware);
+  border-color: rgba(251, 113, 133, 0.35);
+  background: rgba(251, 113, 133, 0.1);
+}
+
+.arch-layout__side .card code {
+  font-size: 0.76rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 5px;
+  background: rgba(148, 178, 255, 0.08);
+  color: #a8c8f0;
+}
+
+@media (max-width: 950px) {
+  .arch-layout {
+    grid-template-columns: 1fr;
+  }
+}

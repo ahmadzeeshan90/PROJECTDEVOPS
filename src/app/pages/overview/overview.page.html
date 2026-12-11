@@ -1,0 +1,231 @@
+<section class="hero">
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">
+        <span class="badge badge--measured"><span class="badge__dot"></span> Measured results</span>
+        <span class="hero__eyebrow-text">Replication of Alomari et al. (2023), <em>Symmetry</em> 15(1), 123</span>
+      </p>
+
+      <h1 class="gradient-text">
+        Malware Detection Using Deep Learning and Correlation-Based Feature Selection
+      </h1>
+
+      <p class="hero__lede">
+        A PyTorch replication that measures how far a malware classifier's input space can be
+        compressed — from 33 behavioural counters down to 14 — before binary detection quality
+        starts to break.
+      </p>
+
+      @if (summary(); as s) {
+        <ul class="hero__tags" aria-label="Research domains">
+          @for (tag of s.tags; track tag) {
+            <li class="chip">{{ tag }}</li>
+          }
+        </ul>
+      }
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" routerLink="/methodology">Methodology <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" routerLink="/results">Measured results <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" routerLink="/notebook">Notebook</a>
+      </div>
+    </div>
+
+    <aside class="hero__panel card card--accent" aria-label="Research pipeline overview">
+      <div class="hero__panel-head">
+        <span class="card__title">Research pipeline</span>
+        <span class="badge badge--info">Schematic</span>
+      </div>
+      <p class="small muted hero__panel-note">
+        The order of operations implemented in the notebook. This diagram describes the method and
+        is not a plot of measured output.
+      </p>
+
+      @if (loading()) {
+        <div class="skeleton" role="status" aria-live="polite">
+          <span class="skeleton__bar"></span>
+          <span class="skeleton__bar"></span>
+          <span class="skeleton__bar"></span>
+        </div>
+      } @else {
+        @if (error(); as message) {
+          <p class="callout callout--warn small">{{ message }}</p>
+        } @else {
+          <app-pipeline-diagram [stages]="stages()" [compact]="true" />
+        }
+      }
+    </aside>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="grid grid--4">
+      @if (loading()) {
+        @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+          <div class="stat skeleton-card" aria-hidden="true"><span class="skeleton__bar"></span></div>
+        }
+      } @else {
+        @for (fact of facts(); track fact.label) {
+          <app-metric-tile
+            [label]="fact.label"
+            [value]="fact.value"
+            [hint]="fact.hint"
+            [tone]="fact.tone"
+          />
+        }
+      }
+    </div>
+    <p class="small muted facts-note">
+      Every figure on this site is exported from the project's own dataset, notebook and results
+      file by <code>scripts/export_research_results.py</code>. Published paper values are always
+      labelled separately and are never substituted for a locally measured result.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="overview-grid">
+      <div class="overview-grid__main">
+        <div class="section-head">
+          <p class="section-head__eyebrow">Research overview</p>
+          <h2>The problem, and what this project actually tests</h2>
+          <p>
+            Malware traffic is the overwhelming majority of what a modern endpoint sees, so a
+            classifier that is wrong in the benign direction drowns real threats in noise. The
+            research question is not simply “can a network learn to tell malware apart”, but
+            <em>how much of the behavioural signal is genuinely required</em> before detection
+            quality starts to fall apart.
+          </p>
+        </div>
+
+        <div class="stack">
+          <article class="card card--flat">
+            <h3>Binary classification of execution records</h3>
+            <p>
+              Each row of the dataset describes one Windows process execution through a set of
+              kernel and scheduler counters. The target is a two-class label:
+              <strong>benign</strong> for ordinary software and <strong>malware</strong> for
+              malicious samples. The notebook encodes these as <code>benign = 0</code> and
+              <code>malware = 1</code> and trains a single softmax classifier over the pair.
+            </p>
+          </article>
+
+          <article class="card card--flat">
+            <h3>Why reduce the number of features at all</h3>
+            <p>
+              Behavioural counters are expensive to collect, noisy across platforms, and awkward
+              to ship inside a scanning agent. If a small subset of them carries almost all of the
+              discriminative signal, the detector becomes cheaper, faster and far easier to
+              deploy. That is the trade-off the five configurations measure.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <aside class="overview-grid__side">
+        <div class="card">
+          <span class="card__title">What the data looks like</span>
+          @if (dataset(); as d) {
+            <ul class="fact-list">
+              <li>
+                <span>Rows</span>
+                <strong class="mono">{{ d.dataset.rows.toLocaleString('en-US') }}</strong>
+              </li>
+              <li>
+                <span>Columns</span>
+                <strong class="mono">{{ d.dataset.columns }}</strong>
+              </li>
+              <li>
+                <span>Predictors</span>
+                <strong class="mono">{{ d.dataset.predictorCount }}</strong>
+              </li>
+              <li>
+                <span>Class balance</span>
+                <strong class="mono">
+                  @for (entry of d.dataset.classDistribution; track entry.label) {
+                    {{ entry.count.toLocaleString('en-US') }} {{ entry.label }}
+                  }
+                </strong>
+              </li>
+              <li>
+                <span>Missing values</span>
+                <strong class="mono">{{ d.dataset.missingValues }}</strong>
+              </li>
+              <li>
+                <span>Duplicate rows</span>
+                <strong class="mono">{{ d.dataset.duplicateRows }}</strong>
+              </li>
+              <li>
+                <span>Constant columns</span>
+                <strong class="mono">{{ d.dataset.constantColumnCount }}</strong>
+              </li>
+              <li>
+                <span>Distinct hashes</span>
+                <strong class="mono">{{ d.dataset.identifierStructure.uniqueIdentifiers }}</strong>
+              </li>
+            </ul>
+            <a class="btn btn--sm" routerLink="/dataset">Open dataset explorer <span aria-hidden="true">→</span></a>
+          } @else {
+            <p class="small muted">Dataset statistics are loading.</p>
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-head__eyebrow">Research questions</p>
+      <h2>Questions the experiment can actually answer</h2>
+      <p>
+        Each question below is one the notebook and its results file are equipped to address. No
+        question here depends on data the project does not contain.
+      </p>
+    </div>
+
+    <div class="grid grid--2">
+      @for (item of researchQuestions; track item.q) {
+        <article class="card q-card">
+          <h3>{{ item.q }}</h3>
+          <p>{{ item.a }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-head__eyebrow">The trade-off</p>
+      <h2>Smaller input, cheaper pipeline, less signal</h2>
+      <p>
+        Feature reduction is not free. The three effects below move in opposite directions, and
+        the experiments are designed to show where the balance lands.
+      </p>
+    </div>
+
+    <div class="grid grid--3">
+      @for (item of tradeoffs; track item.title) {
+        <article class="card card--flat">
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.text }}</p>
+        </article>
+      }
+    </div>
+
+    <div class="callout callout--warn cta-callout">
+      <div class="callout__title">Scope of the claim</div>
+      <p>
+        Every score on this site is measured on a held-out split of a single, balanced benchmark
+        CSV. A high score here demonstrates that the architecture and the feature reduction work
+        <em>on this dataset</em> — it is not evidence of reliable detection in the wild, and the
+        findings section explains exactly why.
+      </p>
+    </div>
+  </div>
+</section>

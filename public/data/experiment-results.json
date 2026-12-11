@@ -1,0 +1,327 @@
+{
+  "provenance": {
+    "measuredSource": "Malware_DNN_Actual_Results.csv",
+    "measuredSourceDescription": "Locally measured results file produced by executing the notebook training and evaluation pipeline. Contains accuracy, precision, recall, F1, ROC-AUC and the raw confusion-matrix counts for the 20,000-row held-out test split.",
+    "publishedSource": "Alomari et al. (2023), Symmetry 15(1), 123 - values transcribed in notebook cell 16 for side-by-side comparison.",
+    "publishedValuesAreNotSubstitutedForMeasuredValues": true
+  },
+  "testSplitSize": 20000,
+  "classLabels": [
+    "benign",
+    "malware"
+  ],
+  "scenarios": [
+    {
+      "id": "33",
+      "label": "33 features",
+      "featureCount": 33,
+      "reductionFromBaseline": 0.0,
+      "features": [
+        "millisecond",
+        "state",
+        "usage_counter",
+        "prio",
+        "static_prio",
+        "normal_prio",
+        "policy",
+        "vm_pgoff",
+        "vm_truncate_count",
+        "task_size",
+        "cached_hole_size",
+        "free_area_cache",
+        "mm_users",
+        "map_count",
+        "hiwater_rss",
+        "total_vm",
+        "shared_vm",
+        "exec_vm",
+        "reserved_vm",
+        "nr_ptes",
+        "end_data",
+        "last_interval",
+        "nvcsw",
+        "nivcsw",
+        "min_flt",
+        "maj_flt",
+        "fs_excl_counter",
+        "lock",
+        "utime",
+        "stime",
+        "gtime",
+        "cgtime",
+        "signal_nvcsw"
+      ],
+      "measured": {
+        "id": "33",
+        "label": "33 features",
+        "featureCount": 33,
+        "metrics": {
+          "accuracy": 0.99985,
+          "precision": 0.99970009,
+          "recall": 1.0,
+          "f1": 0.9998500225,
+          "rocAuc": 1.0
+        },
+        "confusionMatrix": {
+          "tn": 9997,
+          "fp": 3,
+          "fn": 0,
+          "tp": 10000
+        }
+      },
+      "publishedReference": {
+        "id": "33",
+        "validationAccuracy": 99.99,
+        "testAccuracy": 100.0,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      },
+      "deltaTestAccuracyPercentagePoints": -0.015
+    },
+    {
+      "id": "27",
+      "label": "27 features",
+      "featureCount": 27,
+      "reductionFromBaseline": 0.181818,
+      "features": [
+        "millisecond",
+        "state",
+        "usage_counter",
+        "prio",
+        "static_prio",
+        "normal_prio",
+        "policy",
+        "vm_pgoff",
+        "task_size",
+        "cached_hole_size",
+        "free_area_cache",
+        "mm_users",
+        "map_count",
+        "hiwater_rss",
+        "total_vm",
+        "reserved_vm",
+        "nr_ptes",
+        "end_data",
+        "last_interval",
+        "nivcsw",
+        "min_flt",
+        "fs_excl_counter",
+        "lock",
+        "stime",
+        "gtime",
+        "cgtime",
+        "signal_nvcsw"
+      ],
+      "measured": {
+        "id": "27",
+        "label": "27 features",
+        "featureCount": 27,
+        "metrics": {
+          "accuracy": 0.99975,
+          "precision": 0.99970003,
+          "recall": 0.9998,
+          "f1": 0.9997500125,
+          "rocAuc": 0.99999983
+        },
+        "confusionMatrix": {
+          "tn": 9997,
+          "fp": 3,
+          "fn": 2,
+          "tp": 9998
+        }
+      },
+      "publishedReference": {
+        "id": "27",
+        "validationAccuracy": 99.92,
+        "testAccuracy": 99.54,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0
+      },
+      "deltaTestAccuracyPercentagePoints": 0.435
+    },
+    {
+      "id": "24",
+      "label": "24 features",
+      "featureCount": 24,
+      "reductionFromBaseline": 0.272727,
+      "features": [
+        "millisecond",
+        "state",
+        "usage_counter",
+        "prio",
+        "normal_prio",
+        "policy",
+        "vm_pgoff",
+        "task_size",
+        "cached_hole_size",
+        "free_area_cache",
+        "mm_users",
+        "hiwater_rss",
+        "total_vm",
+        "reserved_vm",
+        "nr_ptes",
+        "last_interval",
+        "nivcsw",
+        "min_flt",
+        "fs_excl_counter",
+        "lock",
+        "stime",
+        "gtime",
+        "cgtime",
+        "signal_nvcsw"
+      ],
+      "measured": {
+        "id": "24",
+        "label": "24 features",
+        "featureCount": 24,
+        "metrics": {
+          "accuracy": 0.9994,
+          "precision": 0.9990007994,
+          "recall": 0.9998,
+          "f1": 0.9994002399,
+          "rocAuc": 0.99999268
+        },
+        "confusionMatrix": {
+          "tn": 9998,
+          "fp": 2,
+          "fn": 2,
+          "tp": 9998
+        }
+      },
+      "publishedReference": {
+        "id": "24",
+        "validationAccuracy": 99.95,
+        "testAccuracy": 99.91,
+        "precision": 99.9,
+        "recall": 99.9,
+        "f1": 99.9
+      },
+      "deltaTestAccuracyPercentagePoints": 0.03
+    },
+    {
+      "id": "21",
+      "label": "21 features",
+      "featureCount": 21,
+      "reductionFromBaseline": 0.363636,
+      "features": [
+        "millisecond",
+        "state",
+        "usage_counter",
+        "prio",
+        "normal_prio",
+        "policy",
+        "vm_pgoff",
+        "task_size",
+        "cached_hole_size",
+        "free_area_cache",
+        "mm_users",
+        "hiwater_rss",
+        "total_vm",
+        "nr_ptes",
+        "last_interval",
+        "min_flt",
+        "lock",
+        "stime",
+        "gtime",
+        "cgtime",
+        "signal_nvcsw"
+      ],
+      "measured": {
+        "id": "21",
+        "label": "21 features",
+        "featureCount": 21,
+        "metrics": {
+          "accuracy": 0.9955,
+          "precision": 0.9918602343,
+          "recall": 0.9992,
+          "f1": 0.9955165886,
+          "rocAuc": 0.99984474
+        },
+        "confusionMatrix": {
+          "tn": 9918,
+          "fp": 82,
+          "fn": 8,
+          "tp": 9992
+        }
+      },
+      "publishedReference": {
+        "id": "21",
+        "validationAccuracy": 99.75,
+        "testAccuracy": 99.79,
+        "precision": 99.8,
+        "recall": 99.8,
+        "f1": 99.8
+      },
+      "deltaTestAccuracyPercentagePoints": -0.24
+    },
+    {
+      "id": "14",
+      "label": "14 features",
+      "featureCount": 14,
+      "reductionFromBaseline": 0.575758,
+      "features": [
+        "usage_counter",
+        "prio",
+        "normal_prio",
+        "policy",
+        "vm_pgoff",
+        "task_size",
+        "cached_hole_size",
+        "hiwater_rss",
+        "nr_ptes",
+        "last_interval",
+        "min_flt",
+        "lock",
+        "cgtime",
+        "signal_nvcsw"
+      ],
+      "measured": {
+        "id": "14",
+        "label": "14 features",
+        "featureCount": 14,
+        "metrics": {
+          "accuracy": 0.905,
+          "precision": 0.8598081023,
+          "recall": 0.9678,
+          "f1": 0.9106134738,
+          "rocAuc": 0.96969693
+        },
+        "confusionMatrix": {
+          "tn": 8422,
+          "fp": 1578,
+          "fn": 322,
+          "tp": 9678
+        }
+      },
+      "publishedReference": {
+        "id": "14",
+        "validationAccuracy": 94.15,
+        "testAccuracy": 93.79,
+        "precision": 93.9,
+        "recall": 93.8,
+        "f1": 93.8
+      },
+      "deltaTestAccuracyPercentagePoints": -3.29
+    }
+  ],
+  "unavailableResults": [
+    {
+      "item": "Training / validation loss and accuracy curves per epoch",
+      "reason": "The notebook stores the training history in the in-memory 'history' dict but never writes it to disk, and the notebook was saved without cell outputs, so no per-epoch series can be reconstructed."
+    },
+    {
+      "item": "ROC curve points (false-positive / true-positive rate pairs)",
+      "reason": "Only the scalar ROC-AUC was exported. The curve coordinates were not persisted, so drawing a ROC curve would require inventing points. The ROC-AUC values are shown instead."
+    },
+    {
+      "item": "Per-scenario validation accuracy",
+      "reason": "The results file records test-set metrics only; validation accuracy was printed to the notebook console and not exported."
+    },
+    {
+      "item": "Training wall-clock time per scenario",
+      "reason": "The notebook does not time the training loop."
+    }
+  ]
+}
