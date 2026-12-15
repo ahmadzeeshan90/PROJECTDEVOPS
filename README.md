@@ -203,6 +203,33 @@ The application uses the Angular **hash location strategy**, so deep links such 
 keeping the requested hash route. The canonical repository path is written into that file by the
 deploy workflow, so the source tree never hard-codes the repository name.
 
+## 10a. Docker, CI/CD and Ansible automation
+
+| Piece | File | What it does |
+|---|---|---|
+| Containers | `Dockerfile.frontend`, `backend/Dockerfile`, `docker-compose.yml` | Angular + Nginx frontend and Flask backend, started with one command. |
+| CI + image publishing | `.github/workflows/ci.yml` | Frontend checks, backend tests, then builds and pushes both images to GHCR on `main`. |
+| Pages deployment | `.github/workflows/deploy.yml` | Builds the Angular site and publishes it to GitHub Pages on `main`. |
+| Configuration management | `ansible/`, `.github/workflows/ansible.yml` | Ansible configures the running containers and the workflow proves it is idempotent. |
+
+Run the Ansible playbook locally (Docker and Python required):
+
+```bash
+docker compose up -d --build --wait
+pip install ansible-core
+ansible-galaxy collection install -r ansible/requirements.yml
+cd ansible
+ansible-playbook install_monitoring.yml   # first run installs monitoring tools
+ansible-playbook install_monitoring.yml   # second run reports changed=0
+```
+
+Ansible connects to the containers through the Docker connection plugin, so no
+SSH and no cloud VM are needed. The backend (Debian, Python) uses the `apt` and
+`uri` modules; the frontend (Alpine, no Python) uses the `raw` module. Packages
+installed this way live only until the container is rebuilt, so permanent
+packages still belong in the Dockerfiles. The Ansible workflow is separate from
+CI and Pages, so it can never block image publishing or the site deployment.
+
 ## 11. Published results vs locally measured results
 
 The site keeps the two strictly separate, and the UI labels every value:

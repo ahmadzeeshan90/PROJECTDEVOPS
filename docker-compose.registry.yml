@@ -1,5 +1,6 @@
 services:
   backend:
+    container_name: projectdevops-backend
     image: ghcr.io/ahmadzeeshan90/projectdevops-backend:latest
     pull_policy: always
     environment:
@@ -23,6 +24,7 @@ services:
       - app-network
 
   frontend:
+    container_name: projectdevops-frontend
     image: ghcr.io/ahmadzeeshan90/projectdevops-frontend:latest
     pull_policy: always
     ports:

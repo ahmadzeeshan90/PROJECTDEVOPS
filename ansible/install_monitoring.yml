@@ -1,0 +1,63 @@
+---
+# Installs basic monitoring tools inside the running containers and verifies
+# that each service answers its health check. Safe to run repeatedly: the
+# second run reports changed=0 (idempotent).
+
+- name: Configure monitoring in the backend container (Debian, Python available)
+  hosts: backend
+  gather_facts: false
+  vars:
+    monitoring_packages:
+      - curl
+      - procps
+      - htop
+  tasks:
+    - name: Install monitoring packages
+      ansible.builtin.apt:
+        name: "{{ monitoring_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Check that the backend API is healthy
+      ansible.builtin.uri:
+        url: http://127.0.0.1:5000/api/health
+        status_code: 200
+        return_content: true
+      register: backend_health
+      retries: 5
+      delay: 3
+      until: backend_health.status == 200
+
+    - name: Show backend health response
+      ansible.builtin.debug:
+        msg: "{{ backend_health.json | default(backend_health.content) }}"
+
+- name: Configure monitoring in the frontend container (Alpine, no Python)
+  hosts: frontend
+  gather_facts: false
+  vars:
+    monitoring_packages: "curl htop"
+  tasks:
+    # Alpine's nginx image has no Python, so Ansible's normal modules cannot run.
+    # The raw module sends the command as-is; it only installs what is missing,
+    # so repeated runs report no change.
+    - name: Install monitoring packages
+      ansible.builtin.raw: |
+        for pkg in {{ monitoring_packages }}; do
+          if ! apk info -e "$pkg" >/dev/null 2>&1; then
+            apk add --no-cache "$pkg" >/dev/null && echo "INSTALLED:$pkg"
+          fi
+        done
+      register: frontend_packages
+      changed_when: "'INSTALLED:' in frontend_packages.stdout"
+
+    - name: Check that the frontend serves the site
+      ansible.builtin.raw: curl -fsS -o /dev/null -w '%{http_code}' http://127.0.0.1/
+      register: frontend_health
+      changed_when: false
+      failed_when: "'200' not in frontend_health.stdout"
+
+    - name: Show frontend health response
+      ansible.builtin.debug:
+        msg: "Frontend answered HTTP {{ frontend_health.stdout | trim }}"
