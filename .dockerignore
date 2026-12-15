@@ -5,3 +5,8 @@ dist
 .env.*
 npm-debug.log
 .DS_Store
+*.csv
+backend
+.github
+research
+*.md

@@ -6,7 +6,6 @@ RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/wh
 COPY app/ ./app/
 COPY run.py .
 COPY models/ ./models/
-COPY artifacts/ ./artifacts/
 RUN mkdir -p models artifacts logs && \
     useradd -m appuser && chown -R appuser:appuser /app
 USER appuser

@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-and-build:
     name: Install, Validate and Build
@@ -40,28 +44,7 @@ jobs:
           test -f dist/malware-detection-research/browser/data/research-summary.json
 
       - name: Verify the research JSON is valid and complete
-        run: |
-          node -e "
-            const fs = require('fs');
-            const dir = 'dist/malware-detection-research/browser/data';
-            const files = ['dataset-summary','experiment-results','feature-selection','research-summary'];
-            for (const name of files) {
-              const parsed = JSON.parse(fs.readFileSync(`\${dir}/\${name}.json`, 'utf8'));
-              if (!parsed || typeof parsed !== 'object') {
-                throw new Error(`\${name}.json is not a JSON object`);
-              }
-            }
-            const results = JSON.parse(fs.readFileSync(`\${dir}/experiment-results.json`, 'utf8'));
-            if (!Array.isArray(results.scenarios) || results.scenarios.length !== 5) {
-              throw new Error('Expected five experiment scenarios');
-            }
-            for (const scenario of results.scenarios) {
-              if (!scenario.measured) {
-                throw new Error(`Scenario \${scenario.id} has no measured result`);
-              }
-            }
-            console.log('Research JSON validated.');
-          "
+        run: node scripts/validate_research_json.mjs dist/malware-detection-research/browser/data
 
       - name: Check that no dataset or model artefacts are published
         run: |
@@ -137,6 +120,8 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.frontend-meta.outputs.tags }}
           labels: ${{ steps.frontend-meta.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
 
       - name: Generate backend image metadata
         id: backend-meta
@@ -155,3 +140,5 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.backend-meta.outputs.tags }}
           labels: ${{ steps.backend-meta.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
