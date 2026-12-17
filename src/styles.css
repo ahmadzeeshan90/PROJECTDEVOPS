@@ -30,7 +30,7 @@
 
   --radius-sm: 8px;
   --radius: 14px;
-  --radius-lg: 20px;
+  --radius-lg: 18px;
   --radius-xl: 28px;
 
   --shadow-sm: 0 1px 2px rgba(2, 6, 18, 0.4);
@@ -43,6 +43,7 @@
     'Liberation Mono', monospace;
 
   --shell-width: 1180px;
+  --gradient-brand: linear-gradient(135deg, #4cc9f0 0%, #7c9cff 55%, #a78bfa 100%);
   --section-gap: clamp(4rem, 8vw, 7rem);
 }
 
@@ -95,7 +96,7 @@ body::after {
   background-size: 64px 64px;
   mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
   -webkit-mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
-  opacity: 0.55;
+  opacity: 0.3;
 }
 
 h1,
@@ -262,6 +263,14 @@ strong {
   box-shadow: var(--shadow);
   position: relative;
   overflow: hidden;
+}
+
+.card {
+  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card--flat {
@@ -444,9 +453,25 @@ strong {
 }
 
 .btn--primary {
-  background: linear-gradient(135deg, rgba(76, 201, 240, 0.22), rgba(139, 123, 247, 0.22));
-  border-color: rgba(120, 190, 255, 0.45);
-  color: #eaf6ff;
+  background: var(--gradient-brand);
+  border-color: transparent;
+  color: #04121c;
+  box-shadow: 0 12px 30px -14px rgba(76, 201, 240, 0.8);
+}
+
+.btn--primary:hover {
+  color: #04121c;
+  background: var(--gradient-brand);
+  box-shadow: 0 16px 36px -14px rgba(124, 156, 255, 0.95);
+}
+
+.chip--id {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  border-color: rgba(76, 201, 240, 0.35);
+  background: rgba(76, 201, 240, 0.08);
 }
 
 .btn--ghost {

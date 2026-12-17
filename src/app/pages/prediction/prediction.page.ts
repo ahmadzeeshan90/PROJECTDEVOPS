@@ -63,7 +63,7 @@ export class PredictionPage implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(`API unavailable: ${err.message}. Make sure the Flask backend is running on ${this.api['baseUrl']}`);
+        this.error.set('The research pages work without a server, but live prediction needs the Flask backend. On GitHub Pages it is not deployed; run the stack with Docker Compose (docker compose up) or start the backend as shown below.');
         this.loading.set(false);
       }
     });

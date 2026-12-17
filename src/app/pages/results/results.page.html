@@ -1,4 +1,4 @@
-﻿<section class="section">
+<section class="section">
   <div class="container">
     <header class="page-head">
       <p class="page-head__eyebrow">Experiment results</p>
@@ -23,7 +23,7 @@
       <div class="provenance-bar">
         <span class="badge badge--measured"><span class="badge__dot"></span> Measured</span>
         <span class="small muted">
-          Source: <code>{{ payload.provenance.measuredSource }}</code> â€” {{ payload.provenance.measuredSourceDescription }}
+          Source: <code>{{ payload.provenance.measuredSource }}</code> — {{ payload.provenance.measuredSourceDescription }}
         </span>
       </div>
 
@@ -82,7 +82,7 @@
               <th scope="col">F1</th>
               <th scope="col">ROC-AUC</th>
               <th scope="col">TN / FP / FN / TP</th>
-              <th scope="col">Î” test acc.</th>
+              <th scope="col">Δ test acc.</th>
             </tr>
           </thead>
           <tbody>
@@ -121,7 +121,7 @@
         values come from the project's own execution.
         <span class="badge badge--published" style="margin-left: 0.6rem"><span class="badge__dot"></span> Published</span>
         values are reported in the source paper and appear only in the comparison charts.
-        Î” is measured test accuracy minus published test accuracy, in percentage points.
+        Δ is measured test accuracy minus published test accuracy, in percentage points.
       </p>
 
       <div class="chart-card card">
@@ -174,7 +174,7 @@
           [categories]="categoryLabels()"
           [series]="aucSeries()"
           title="ROC-AUC per configuration"
-          subtitle="An addition of this replication â€” the paper reports accuracy, precision, recall and F1 for these scenarios."
+          subtitle="An addition of this replication — the paper reports accuracy, precision, recall and F1 for these scenarios."
           [yMin]="95"
           [yMax]="100"
           [valueDigits]="3"
@@ -210,13 +210,13 @@
         @if (scenario.measured; as m) {
           <div class="card">
             <app-confusion-matrix
-              [title]="scenario.label + ' â€” held-out test split'"
+              [title]="scenario.label + ' — held-out test split'"
               [subtitle]="
                 'Test accuracy ' +
                 formatPercent(m.metrics.accuracy, 3) +
-                ' Â· precision ' +
+                ' · precision ' +
                 formatPercent(m.metrics.precision, 3) +
-                ' Â· recall ' +
+                ' · recall ' +
                 formatPercent(m.metrics.recall, 3)
               "
               [counts]="m.confusionMatrix"

@@ -1,7 +1,9 @@
-<div class="page-container">
-  <app-page-header 
-    title="Live Prediction" 
-    subtitle="Test the trained malware detection models with custom feature inputs"
+<section class="section">
+<div class="container">
+  <app-page-header
+    eyebrow="Inference"
+    title="Live prediction"
+    subtitle="Send a feature vector to the trained PyTorch models and see the predicted class with its probabilities."
   ></app-page-header>
 
   @if (loading()) {
@@ -12,10 +14,10 @@
   } @else {
     @if (error()) {
       <div class="error-banner">
-        <h3>⚠️ Backend Connection Issue</h3>
+        <h3><span class="error-icon" aria-hidden="true">!</span> Prediction API not reachable</h3>
         <p>{{ error() }}</p>
         <div class="error-help">
-          <h4>To start the backend:</h4>
+          <h4>Run the backend locally</h4>
           <pre>cd backend
 python -m venv venv
 venv\Scripts\activate
@@ -84,7 +86,7 @@ python run.py</pre>
         </section>
       </aside>
 
-      <main class="prediction-panel">
+      <div class="prediction-panel">
         <section class="panel-section">
           <h3>Feature Inputs</h3>
           <p class="panel-hint">Enter values for all {{ activeFeatures().length }} features. Hover for descriptions.</p>
@@ -188,7 +190,8 @@ python run.py</pre>
             </div>
           </section>
         }
-      </main>
+      </div>
     </div>
   }
 </div>
+</section>
