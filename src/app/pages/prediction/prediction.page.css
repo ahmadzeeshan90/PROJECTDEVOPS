@@ -23,7 +23,7 @@
 }
 .error-banner h3 {
   display: flex; align-items: center; gap: 0.6rem;
-  margin: 0 0 0.35rem; font-size: 1.02rem; color: #f0d9a0;
+  margin: 0 0 0.35rem; font-size: 1.02rem; color: #6b4a07;
 }
 .error-icon {
   display: inline-grid; place-items: center; width: 22px; height: 22px;
@@ -37,7 +37,7 @@
 .error-help pre {
   margin: 0 0 0.7rem; padding: 0.9rem 1rem; overflow-x: auto;
   border: 1px solid var(--border); border-radius: var(--radius);
-  background: rgba(0, 0, 0, 0.7); color: #c9c9ce;
+  background: rgba(255, 255, 255, 0.7); color: #3f4350;
   font-size: 0.78rem; line-height: 1.6;
 }
 .error-help p { margin: 0; font-size: 0.82rem; }
@@ -84,7 +84,7 @@
   border-color: var(--border-strong); background: var(--surface-2); color: var(--text);
 }
 .config-btn.active {
-  color: #fff; border-color: rgba(232, 176, 75, 0.55);
+  color: var(--text); border-color: rgba(232, 176, 75, 0.55);
   background: var(--surface-2);
   
 }
@@ -121,7 +121,7 @@
 .feature-input input {
   width: 100%; padding: 0.55rem 0.7rem; font: inherit; font-family: var(--font-mono);
   font-size: 0.86rem; color: var(--text);
-  border: 1px solid var(--border); border-radius: 10px; background: rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--border); border-radius: 10px; background: rgba(255, 255, 255, 0.55);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .feature-input input::placeholder { color: var(--text-faint); opacity: 0.6; }
@@ -149,10 +149,10 @@
 .btn-lg { padding: 0.75rem 1.5rem; font-size: 0.92rem; }
 .btn-primary {
   color: #1a1305; border-color: transparent;
-  background: var(--accent);
+  background: var(--accent-fill);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
-.btn-primary:hover:not([disabled]) { background: #f0c46e; }
+.btn-primary:hover:not([disabled]) { background: #f7c765; }
 .btn-secondary { background: transparent; color: var(--text-dim); }
 .btn-spinner {
   width: 14px; height: 14px; border-radius: 50%;
@@ -162,14 +162,14 @@
 
 .prediction-error {
   margin-top: 1rem; padding: 0.8rem 1rem; font-size: 0.86rem;
-  color: #f4b3b6; border: 1px solid rgba(251, 113, 133, 0.35);
-  border-radius: var(--radius); background: rgba(251, 113, 133, 0.08);
+  color: #9b1c23; border: 1px solid rgba(217, 48, 54, 0.35);
+  border-radius: var(--radius); background: rgba(217, 48, 54, 0.08);
 }
 
 /* ---- result ---- */
 .result-section { border-color: var(--border-strong); }
 .result-section::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--accent);
+  content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--accent-fill);
 }
 .result-section.benign::before { background: var(--benign); }
 .result-section.malware::before { background: var(--malware); }
@@ -179,14 +179,14 @@
   padding: 0.5rem 1.2rem; border-radius: 999px; font-weight: 800; letter-spacing: 0.1em; font-size: 1rem;
   border: 1px solid var(--border-strong);
 }
-.result-badge.benign { color: var(--benign); background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.4); }
-.result-badge.malware { color: var(--malware); background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.4); }
+.result-badge.benign { color: var(--benign); background: rgba(26, 143, 90, 0.12); border-color: rgba(26, 143, 90, 0.4); }
+.result-badge.malware { color: var(--malware); background: rgba(217, 48, 54, 0.12); border-color: rgba(217, 48, 54, 0.4); }
 .result-confidence { font-family: var(--font-mono); color: var(--text-dim); font-size: 0.92rem; }
 
 .result-probabilities { display: grid; gap: 0.7rem; margin-bottom: 1.4rem; }
 .prob-bar { display: grid; grid-template-columns: 70px 1fr 64px; align-items: center; gap: 0.8rem; font-size: 0.84rem; }
 .prob-label { color: var(--text-faint); }
-.prob-track { height: 8px; border-radius: 999px; background: rgba(237, 237, 237, 0.1); overflow: hidden; }
+.prob-track { height: 8px; border-radius: 999px; background: rgba(24, 28, 40, 0.1); overflow: hidden; }
 .prob-fill { height: 100%; border-radius: 999px; transition: width 500ms cubic-bezier(.2,.8,.2,1); }
 .prob-bar.benign .prob-fill { background: var(--benign); }
 .prob-bar.malware .prob-fill { background: var(--malware); }

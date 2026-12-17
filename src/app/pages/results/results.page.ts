@@ -59,7 +59,7 @@ export class ResultsPage {
       },
       {
         name: 'Published test accuracy',
-        color: '#9a9aa0',
+        color: '#6b707d',
         values: scenarios.map((scenario) => scenario.publishedReference?.testAccuracy ?? 0),
       },
     ];
@@ -75,12 +75,12 @@ export class ResultsPage {
       },
       {
         name: 'Recall',
-        color: '#4cc38a',
+        color: '#1f9d63',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.recall ?? 0) * 100),
       },
       {
         name: 'F1-score',
-        color: '#9a9aa0',
+        color: '#6b707d',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.f1 ?? 0) * 100),
       },
     ];
@@ -108,7 +108,7 @@ export class ResultsPage {
       },
       {
         name: 'Published test accuracy',
-        color: '#9a9aa0',
+        color: '#6b707d',
         values: scenarios.map((scenario) => scenario.publishedReference?.testAccuracy ?? 0),
       },
     ];

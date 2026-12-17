@@ -93,7 +93,7 @@ export class FeaturesPage {
     return [
       {
         name: 'Features retained',
-        color: '#9a9aa0',
+        color: '#6b707d',
         values: scenarios.map((scenario) => scenario.featureCount),
       },
     ];

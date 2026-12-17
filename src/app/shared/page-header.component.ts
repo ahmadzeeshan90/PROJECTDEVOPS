@@ -34,7 +34,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       content: '';
       width: 20px;
       height: 1px;
-      background: var(--accent);
+      background: var(--accent-fill);
     }
 
     .page-head__subtitle {

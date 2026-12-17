@@ -69,7 +69,7 @@ const TOP = 44;
                 [attr.height]="cell"
                 [attr.rx]="10"
                 [attr.fill]="row.fill"
-                [attr.stroke]="row.tone === 'correct' ? 'rgba(52,211,153,0.42)' : 'rgba(251,113,133,0.45)'"
+                [attr.stroke]="row.tone === 'correct' ? 'rgba(26, 143, 90,0.42)' : 'rgba(217, 48, 54,0.45)'"
                 stroke-width="1"
               />
               <text
@@ -112,8 +112,8 @@ const TOP = 44;
     .matrix__legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; list-style: none; margin: 0.9rem 0 0; padding: 0; font-size: 0.78rem; color: var(--text-dim); }
     .matrix__legend li { display: flex; align-items: center; gap: 0.42rem; }
     .matrix__key { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-    .matrix__key--correct { background: rgba(52, 211, 153, 0.45); border: 1px solid rgba(52, 211, 153, 0.6); }
-    .matrix__key--error { background: rgba(251, 113, 133, 0.4); border: 1px solid rgba(251, 113, 133, 0.6); }
+    .matrix__key--correct { background: rgba(26, 143, 90, 0.45); border: 1px solid rgba(26, 143, 90, 0.6); }
+    .matrix__key--error { background: rgba(217, 48, 54, 0.4); border: 1px solid rgba(217, 48, 54, 0.6); }
   `,
 })
 export class ConfusionMatrixComponent {

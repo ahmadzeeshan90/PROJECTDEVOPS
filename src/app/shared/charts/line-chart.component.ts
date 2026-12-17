@@ -100,8 +100,8 @@ const PLOT_H = HEIGHT - PAD.top - PAD.bottom;
     .chart__caption { display: flex; flex-direction: column; gap: 0.15rem; margin-bottom: 0.9rem; font-size: 0.92rem; font-weight: 600; color: var(--text); }
     .chart__caption small { font-size: 0.78rem; font-weight: 400; color: var(--text-faint); }
     .chart__svg { width: 100%; height: auto; overflow: visible; }
-    .chart__grid { stroke: rgba(237, 237, 237, 0.1); stroke-width: 1; }
-    .chart__axis { stroke: rgba(237, 237, 237, 0.28); stroke-width: 1; }
+    .chart__grid { stroke: rgba(24, 28, 40, 0.1); stroke-width: 1; }
+    .chart__axis { stroke: rgba(24, 28, 40, 0.28); stroke-width: 1; }
     .chart__axis-label { fill: var(--text-faint); font-family: var(--font-mono); font-size: 10.5px; }
     .chart__dot { transition: r 140ms ease; }
     .chart__dot:hover { r: 6; }

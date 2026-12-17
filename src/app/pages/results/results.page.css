@@ -8,9 +8,9 @@
   border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
-    rgba(237, 237, 237, 0.06),
-    rgba(237, 237, 237, 0.13),
-    rgba(237, 237, 237, 0.06)
+    rgba(24, 28, 40, 0.06),
+    rgba(24, 28, 40, 0.13),
+    rgba(24, 28, 40, 0.06)
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
@@ -41,8 +41,8 @@
   font-size: 0.76rem;
   padding: 0.05rem 0.3rem;
   border-radius: 5px;
-  background: rgba(237, 237, 237, 0.08);
-  color: #a1a1a6;
+  background: rgba(24, 28, 40, 0.08);
+  color: #555a67;
 }
 
 .stat-grid {

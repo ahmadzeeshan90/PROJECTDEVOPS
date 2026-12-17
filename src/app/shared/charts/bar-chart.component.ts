@@ -129,12 +129,12 @@ const PLOT_H = HEIGHT - PAD.top - PAD.bottom;
     }
 
     .chart__grid {
-      stroke: rgba(237, 237, 237, 0.1);
+      stroke: rgba(24, 28, 40, 0.1);
       stroke-width: 1;
     }
 
     .chart__axis {
-      stroke: rgba(237, 237, 237, 0.28);
+      stroke: rgba(24, 28, 40, 0.28);
       stroke-width: 1;
     }
 

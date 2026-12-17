@@ -8,9 +8,9 @@
   border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
-    rgba(237, 237, 237, 0.06),
-    rgba(237, 237, 237, 0.13),
-    rgba(237, 237, 237, 0.06)
+    rgba(24, 28, 40, 0.06),
+    rgba(24, 28, 40, 0.13),
+    rgba(24, 28, 40, 0.06)
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
@@ -116,12 +116,12 @@
 }
 
 .arch-node--output {
-  border-color: rgba(237, 237, 237, 0.4);
+  border-color: rgba(24, 28, 40, 0.4);
   background: var(--surface);
 }
 
 .arch-node--classes {
-  border-color: rgba(52, 211, 153, 0.32);
+  border-color: rgba(26, 143, 90, 0.32);
   background: var(--surface);
 }
 
@@ -161,7 +161,7 @@
   display: grid;
   place-items: center;
   height: 20px;
-  color: rgba(237, 237, 237, 0.35);
+  color: rgba(24, 28, 40, 0.35);
 }
 
 .arch-arrow svg {
@@ -186,22 +186,22 @@
 
 .class-pill--benign {
   color: var(--benign);
-  border-color: rgba(52, 211, 153, 0.35);
-  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(26, 143, 90, 0.35);
+  background: rgba(26, 143, 90, 0.1);
 }
 
 .class-pill--malware {
   color: var(--malware);
-  border-color: rgba(251, 113, 133, 0.35);
-  background: rgba(251, 113, 133, 0.1);
+  border-color: rgba(217, 48, 54, 0.35);
+  background: rgba(217, 48, 54, 0.1);
 }
 
 .arch-layout__side .card code {
   font-size: 0.76rem;
   padding: 0.05rem 0.3rem;
   border-radius: 5px;
-  background: rgba(237, 237, 237, 0.08);
-  color: #a1a1a6;
+  background: rgba(24, 28, 40, 0.08);
+  color: #555a67;
 }
 
 @media (max-width: 950px) {

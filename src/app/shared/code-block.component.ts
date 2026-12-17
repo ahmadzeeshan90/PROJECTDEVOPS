@@ -83,12 +83,12 @@ const TOKEN_PATTERN =
       min-height: 1.65em;
     }
 
-    .k-plain { color: #c9c9ce; }
-    .k-keyword { color: #c9c9ce; }
+    .k-plain { color: #3f4350; }
+    .k-keyword { color: #3f4350; }
     .k-string { color: #e8b04b; }
-    .k-comment { color: #6b6b70; font-style: italic; }
+    .k-comment { color: #8a8f9b; font-style: italic; }
     .k-number { color: #e8b04b; }
-    .k-function { color: #4cc38a; }
+    .k-function { color: #1f9d63; }
     .k-builtin { color: #e8b04b; }
   `,
 })

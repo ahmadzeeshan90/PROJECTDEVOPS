@@ -79,18 +79,18 @@ const Y_MAX = 100;
     .cliff__legend { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-faint); }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 0.6rem; }
     .dot:first-child { margin-left: 0; }
-    .dot--filled { background: var(--accent); }
+    .dot--filled { background: var(--accent-fill); }
     .dot--hollow { border: 1.5px solid var(--text-dim); }
     svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .grid { stroke: rgba(237, 237, 237, 0.07); stroke-width: 1; }
+    .grid { stroke: rgba(24, 28, 40, 0.07); stroke-width: 1; }
     .tick, .xtick, .note { fill: var(--text-faint); font-family: var(--font-mono); font-size: 11px; }
     .xtick { fill: var(--text-dim); font-size: 13px; }
     .band { fill: rgba(232, 176, 75, 0.06); }
     .line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-    .line--meas { stroke: var(--accent); stroke-width: 2.5; }
-    .line--pub { stroke: rgba(237, 237, 237, 0.28); stroke-width: 1.5; stroke-dasharray: 4 5; }
-    .pt--meas { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
-    .pt--pub { fill: var(--bg); stroke: var(--text-dim); stroke-width: 1.5; }
+    .line--meas { stroke: var(--accent-fill); stroke-width: 2.5; }
+    .line--pub { stroke: rgba(24, 28, 40, 0.28); stroke-width: 1.5; stroke-dasharray: 4 5; }
+    .pt--meas { fill: var(--accent-fill); stroke: #fff; stroke-width: 2; }
+    .pt--pub { fill: #fff; stroke: var(--text-dim); stroke-width: 1.5; }
     .value { fill: var(--text-dim); font-family: var(--font-mono); font-size: 12px; }
     .value--last { fill: var(--accent); font-size: 14px; font-weight: 500; }
     .cliff__callout { margin: 0.75rem 0 0; font-size: 0.88rem; color: var(--text-dim); }
