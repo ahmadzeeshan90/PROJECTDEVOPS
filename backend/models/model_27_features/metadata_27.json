@@ -136,16 +136,16 @@
     "framework": "PyTorch"
   },
   "test_metrics": {
-    "Accuracy": 0.9974,
-    "Precision": 0.9998994974874372,
-    "Recall": 0.9949,
-    "F1": 0.9973934837092732,
-    "ROC_AUC": 0.99999758
+    "Accuracy": 0.9997,
+    "Precision": 0.9994003597841296,
+    "Recall": 1.0,
+    "F1": 0.9997000899730081,
+    "ROC_AUC": 0.99999998
   },
   "confusion_matrix": {
-    "tn": 9999,
-    "fp": 1,
-    "fn": 51,
-    "tp": 9949
+    "tn": 9994,
+    "fp": 6,
+    "fn": 0,
+    "tp": 10000
   }
 }
