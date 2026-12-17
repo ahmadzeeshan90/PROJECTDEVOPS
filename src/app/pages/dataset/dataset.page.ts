@@ -26,7 +26,7 @@ export class DatasetPage {
 
   protected readonly classSegments = computed<DonutSegment[]>(() => {
     const classes = this.dataset()?.dataset.classDistribution ?? [];
-    const palette = ['#34d399', '#fb7185', '#4cc9f0', '#8b7bf7'];
+    const palette = ['#4cc38a', '#e5484d', '#e8b04b', '#9a9aa0'];
     return classes.map((entry, index) => ({
       label: entry.label,
       value: entry.count,

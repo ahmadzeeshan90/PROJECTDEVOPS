@@ -29,7 +29,7 @@ const STROKE = 26;
           [attr.cy]="size / 2"
           [attr.r]="radius"
           fill="none"
-          stroke="rgba(148,178,255,0.08)"
+          stroke="rgba(237, 237, 237, 0.08)"
           [attr.stroke-width]="stroke"
         />
         @for (arc of arcs(); track arc.label) {

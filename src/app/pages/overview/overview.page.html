@@ -32,16 +32,7 @@
       </div>
     </div>
 
-    <aside class="hero__panel card card--accent" aria-label="Research pipeline overview">
-      <div class="hero__panel-head">
-        <span class="card__title">Research pipeline</span>
-        <span class="badge badge--info">Schematic</span>
-      </div>
-      <p class="small muted hero__panel-note">
-        The order of operations implemented in the notebook. This diagram describes the method and
-        is not a plot of measured output.
-      </p>
-
+    <aside class="hero__panel card" aria-label="Accuracy against number of features">
       @if (loading()) {
         <div class="skeleton" role="status" aria-live="polite">
           <span class="skeleton__bar"></span>
@@ -49,10 +40,10 @@
           <span class="skeleton__bar"></span>
         </div>
       } @else {
-        @if (error(); as message) {
-          <p class="callout callout--warn small">{{ message }}</p>
+        @if (experiments(); as exp) {
+          <app-accuracy-cliff [scenarios]="exp.scenarios" />
         } @else {
-          <app-pipeline-diagram [stages]="stages()" [compact]="true" />
+          <p class="callout callout--warn small">{{ error() }}</p>
         }
       }
     </aside>
@@ -82,6 +73,30 @@
       file by <code>scripts/export_research_results.py</code>. Published paper values are always
       labelled separately and are never substituted for a locally measured result.
     </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container pipeline-section">
+    <div class="section-head">
+      <p class="section-head__eyebrow">Method</p>
+      <h2>How the experiment runs</h2>
+      <p>The order of operations implemented in the notebook, from the raw CSV to the confusion matrix. This describes the method and is not a plot of measured output.</p>
+    </div>
+    <div class="card pipeline-card">
+      @if (loading()) {
+        <div class="skeleton" role="status" aria-live="polite">
+          <span class="skeleton__bar"></span>
+          <span class="skeleton__bar"></span>
+        </div>
+      } @else {
+        @if (error(); as message) {
+          <p class="callout callout--warn small">{{ message }}</p>
+        } @else {
+          <app-pipeline-diagram [stages]="stages()" [compact]="true" />
+        }
+      }
+    </div>
   </div>
 </section>
 

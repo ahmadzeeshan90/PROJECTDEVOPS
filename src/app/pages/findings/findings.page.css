@@ -8,9 +8,9 @@
   border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
-    rgba(148, 178, 255, 0.06),
-    rgba(148, 178, 255, 0.13),
-    rgba(148, 178, 255, 0.06)
+    rgba(237, 237, 237, 0.06),
+    rgba(237, 237, 237, 0.13),
+    rgba(237, 237, 237, 0.06)
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
@@ -49,10 +49,8 @@
 }
 
 .summary-strip__label {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--text-faint);
 }
 

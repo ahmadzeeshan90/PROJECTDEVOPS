@@ -78,7 +78,7 @@ export class FeaturesPage {
     return [
       {
         name: 'Pearson r with target',
-        color: '#4cc9f0',
+        color: '#e8b04b',
         values: top.map((entry) => entry.correlationWithTarget ?? 0),
       },
     ];
@@ -93,7 +93,7 @@ export class FeaturesPage {
     return [
       {
         name: 'Features retained',
-        color: '#8b7bf7',
+        color: '#9a9aa0',
         values: scenarios.map((scenario) => scenario.featureCount),
       },
     ];

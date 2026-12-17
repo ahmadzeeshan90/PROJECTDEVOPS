@@ -83,13 +83,13 @@ const TOKEN_PATTERN =
       min-height: 1.65em;
     }
 
-    .k-plain { color: #cfe0f5; }
-    .k-keyword { color: #c4b5fd; }
-    .k-string { color: #7dd3fc; }
-    .k-comment { color: #5c6f8f; font-style: italic; }
-    .k-number { color: #fcd34d; }
-    .k-function { color: #7ee7c7; }
-    .k-builtin { color: #93c5fd; }
+    .k-plain { color: #c9c9ce; }
+    .k-keyword { color: #c9c9ce; }
+    .k-string { color: #e8b04b; }
+    .k-comment { color: #6b6b70; font-style: italic; }
+    .k-number { color: #e8b04b; }
+    .k-function { color: #4cc38a; }
+    .k-builtin { color: #e8b04b; }
   `,
 })
 export class CodeBlockComponent {

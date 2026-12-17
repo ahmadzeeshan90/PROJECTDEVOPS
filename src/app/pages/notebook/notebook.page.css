@@ -8,9 +8,9 @@
   border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
-    rgba(148, 178, 255, 0.06),
-    rgba(148, 178, 255, 0.13),
-    rgba(148, 178, 255, 0.06)
+    rgba(237, 237, 237, 0.06),
+    rgba(237, 237, 237, 0.13),
+    rgba(237, 237, 237, 0.06)
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
@@ -29,8 +29,8 @@
   font-size: 0.8rem;
   padding: 0.1rem 0.35rem;
   border-radius: 5px;
-  background: rgba(148, 178, 255, 0.08);
-  color: #a8c8f0;
+  background: rgba(237, 237, 237, 0.08);
+  color: #a1a1a6;
 }
 
 .stat-grid {
@@ -91,9 +91,7 @@
 }
 
 .cell-map__kind {
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
   color: var(--text-faint);
 }
 
@@ -157,7 +155,7 @@
 }
 
 .excerpt-nav button.active {
-  background: rgba(76, 201, 240, 0.16);
+  background: rgba(232, 176, 75, 0.16);
   color: var(--accent);
 }
 
@@ -209,8 +207,8 @@
   font-size: 0.78rem;
   padding: 0.05rem 0.3rem;
   border-radius: 5px;
-  background: rgba(148, 178, 255, 0.08);
-  color: #a8c8f0;
+  background: rgba(237, 237, 237, 0.08);
+  color: #a1a1a6;
 }
 
 .dot {

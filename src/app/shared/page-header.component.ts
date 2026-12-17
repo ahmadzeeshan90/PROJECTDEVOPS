@@ -25,9 +25,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       align-items: center;
       gap: 0.55rem;
       font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+      font-weight: 500;
       color: var(--accent);
       margin: 0 0 0.9rem;
     }
@@ -36,7 +34,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       content: '';
       width: 20px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent));
+      background: var(--accent);
     }
 
     .page-head__subtitle {

@@ -54,12 +54,12 @@ export class ResultsPage {
     return [
       {
         name: 'Measured test accuracy',
-        color: '#4cc9f0',
+        color: '#e8b04b',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.accuracy ?? 0) * 100),
       },
       {
         name: 'Published test accuracy',
-        color: '#a78bfa',
+        color: '#9a9aa0',
         values: scenarios.map((scenario) => scenario.publishedReference?.testAccuracy ?? 0),
       },
     ];
@@ -70,17 +70,17 @@ export class ResultsPage {
     return [
       {
         name: 'Precision',
-        color: '#4cc9f0',
+        color: '#e8b04b',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.precision ?? 0) * 100),
       },
       {
         name: 'Recall',
-        color: '#34d399',
+        color: '#4cc38a',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.recall ?? 0) * 100),
       },
       {
         name: 'F1-score',
-        color: '#8b7bf7',
+        color: '#9a9aa0',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.f1 ?? 0) * 100),
       },
     ];
@@ -91,7 +91,7 @@ export class ResultsPage {
     return [
       {
         name: 'Measured ROC-AUC',
-        color: '#22d3ee',
+        color: '#e8b04b',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.rocAuc ?? 0) * 100),
       },
     ];
@@ -103,12 +103,12 @@ export class ResultsPage {
     return [
       {
         name: 'Measured test accuracy',
-        color: '#4cc9f0',
+        color: '#e8b04b',
         values: scenarios.map((scenario) => (scenario.measured?.metrics.accuracy ?? 0) * 100),
       },
       {
         name: 'Published test accuracy',
-        color: '#a78bfa',
+        color: '#9a9aa0',
         values: scenarios.map((scenario) => scenario.publishedReference?.testAccuracy ?? 0),
       },
     ];

@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 
 import { ResearchDataService } from '../../core/research-data.service';
 import { MetricTileComponent } from '../../shared/metric-tile.component';
+import { AccuracyCliffComponent } from '../../shared/charts/accuracy-cliff.component';
 import { PipelineDiagramComponent, PipelineStage } from '../../shared/pipeline-diagram.component';
 
 @Component({
   selector: 'app-overview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MetricTileComponent, PipelineDiagramComponent],
+  imports: [RouterLink, MetricTileComponent, PipelineDiagramComponent, AccuracyCliffComponent],
   templateUrl: './overview.page.html',
   styleUrl: './overview.page.css',
 })

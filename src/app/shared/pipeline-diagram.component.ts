@@ -68,8 +68,8 @@ export interface PipelineStage {
       height: 30px;
       flex-shrink: 0;
       border-radius: 9px;
-      border: 1px solid rgba(76, 201, 240, 0.32);
-      background: rgba(76, 201, 240, 0.1);
+      border: 1px solid rgba(232, 176, 75, 0.32);
+      background: rgba(232, 176, 75, 0.1);
       color: var(--accent);
       font-family: var(--font-mono);
       font-size: 0.74rem;
