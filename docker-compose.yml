@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile
     image: ghcr.io/ahmadzeeshan90/projectdevops-backend:latest
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     environment:
       - FLASK_ENV=production
       - DEBUG=false
@@ -26,6 +26,29 @@ services:
     networks:
       - app-network
 
+  gateway:
+    container_name: projectdevops-gateway
+    build:
+      context: ./gateway
+    image: ghcr.io/ahmadzeeshan90/projectdevops-gateway:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - MODEL_API_URL=http://backend:5000
+      - CORS_ORIGINS=http://localhost:4200,http://localhost:8081,http://127.0.0.1:8081
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/api/gateway/routes') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - app-network
+
   frontend:
     container_name: projectdevops-frontend
     build:
@@ -35,7 +58,7 @@ services:
     ports:
       - "8081:80"
     depends_on:
-      backend:
+      gateway:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]

@@ -37,6 +37,11 @@ split.
 | Split | 64,000 train / 16,000 validation / 20,000 test, stratified |
 | Experiments | 5 feature configurations, evaluated with accuracy, precision, recall, F1 and ROC-AUC |
 
+
+## PHP API gateway
+
+The Angular frontend reaches the Python model service only through a PHP 8.3 gateway (`gateway/`): nginx forwards `/api` to the gateway on port 8080, which validates requests, caches model metadata and forwards to Flask. `docker compose up -d --build --wait` starts all three services; the Flask port is bound to `127.0.0.1` only. Details: [gateway/README.md](gateway/README.md).
+
 ## 2. Technology stack
 
 **Research:** Python · pandas · NumPy · scikit-learn · PyTorch · matplotlib/seaborn · Jupyter

@@ -48,6 +48,13 @@ jobs:
       - name: Start the Docker Compose stack
         run: docker compose up -d --build --wait --wait-timeout 300
 
+      - name: Check frontend -> PHP gateway -> Python model path
+        run: |
+          curl -fsS http://localhost:8081/api/gateway/health | tee /tmp/gw.json
+          grep -q '"status":"healthy"' /tmp/gw.json
+          curl -fsS -D - -o /dev/null http://localhost:8081/api/health | grep -qi '^x-gateway: php/'
+          GATEWAY=http://localhost:8081 bash gateway/tests/integration.sh
+
       - name: Run the playbook (first run installs packages)
         working-directory: ./ansible
         run: ansible-playbook install_monitoring.yml | tee first-run.log

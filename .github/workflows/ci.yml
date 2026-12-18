@@ -79,12 +79,52 @@ jobs:
         working-directory: ./backend
         run: pytest tests/ -v
 
+  gateway-tests:
+    name: PHP Gateway Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check PHP version and syntax
+        run: |
+          php -v
+          find gateway -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Gateway unit checks (no model service needed)
+        run: php gateway/tests/unit.php
+
+      - name: Start the Python model service
+        working-directory: ./backend
+        run: |
+          pip install -r requirements.txt
+          DEBUG=false PORT=5000 nohup python run.py > /tmp/flask.log 2>&1 &
+
+      - name: Start the PHP gateway
+        run: |
+          MODEL_API_URL=http://127.0.0.1:5000 nohup php -S 127.0.0.1:8080 -t gateway/public gateway/public/index.php > /tmp/php.log 2>&1 &
+
+      - name: End-to-end through the gateway
+        run: GATEWAY=http://127.0.0.1:8080 bash gateway/tests/integration.sh
+
+      - name: Show service logs on failure
+        if: failure()
+        run: |
+          tail -n 60 /tmp/flask.log || true
+          tail -n 60 /tmp/php.log || true
+
   docker-build-publish:
     name: Build and Publish Docker Images
     runs-on: ubuntu-latest
     needs:
       - validate-and-build
       - backend-tests
+      - gateway-tests
     permissions:
       contents: read
       packages: write
@@ -142,3 +182,23 @@ jobs:
           labels: ${{ steps.backend-meta.outputs.labels }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,scope=backend,mode=max
+
+      - name: Generate gateway image metadata
+        id: gateway-meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/projectdevops-gateway
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+
+      - name: Build and publish PHP gateway image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./gateway
+          file: gateway/Dockerfile
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.gateway-meta.outputs.tags }}
+          labels: ${{ steps.gateway-meta.outputs.labels }}
+          cache-from: type=gha,scope=gateway
+          cache-to: type=gha,scope=gateway,mode=max
