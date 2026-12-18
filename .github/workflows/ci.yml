@@ -82,6 +82,19 @@ jobs:
   gateway-tests:
     name: PHP Gateway Tests
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: projectdevops
+          MYSQL_USER: gateway
+          MYSQL_PASSWORD: ci_password
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 10s --health-timeout 5s --health-retries 12
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -107,6 +120,8 @@ jobs:
 
       - name: Start the PHP gateway
         run: |
+          export DB_DSN="mysql:host=127.0.0.1;port=3306;dbname=projectdevops;charset=utf8mb4" DB_USER=gateway DB_PASSWORD=ci_password
+          php -r 'new PDO(getenv("DB_DSN"), getenv("DB_USER"), getenv("DB_PASSWORD")); echo "MySQL reachable from PHP\n";'
           MODEL_API_URL=http://127.0.0.1:5000 nohup php -S 127.0.0.1:8080 -t gateway/public gateway/public/index.php > /tmp/php.log 2>&1 &
 
       - name: End-to-end through the gateway

@@ -40,7 +40,7 @@ split.
 
 ## PHP API gateway
 
-The Angular frontend reaches the Python model service only through a PHP 8.3 gateway (`gateway/`): nginx forwards `/api` to the gateway on port 8080, which validates requests, caches model metadata and forwards to Flask. `docker compose up -d --build --wait` starts all three services; the Flask port is bound to `127.0.0.1` only. Details: [gateway/README.md](gateway/README.md).
+The Angular frontend reaches the Python model service only through a PHP 8.3 gateway (`gateway/`): nginx forwards `/api` to the gateway on port 8080, which validates requests, caches model metadata and forwards to Flask. Every prediction is saved in MySQL and shown on the Prediction page; phpMyAdmin is at http://localhost:8082. `docker compose up -d --build --wait` starts all services; the Flask, MySQL and phpMyAdmin ports are bound to `127.0.0.1` only. Details: [gateway/README.md](gateway/README.md).
 
 ## 2. Technology stack
 

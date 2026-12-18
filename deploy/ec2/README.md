@@ -19,6 +19,19 @@ browser ─► :80 nginx (Angular) ──/api──► PHP gateway ──► Pyt
 
 EC2 → Launch instance → Ubuntu 24.04, `t3.micro` (or `t2.micro`), 20 GiB gp3, the security group above, and paste `user-data.sh` under **Advanced details → User data**. After 3–5 minutes the app is at `http://<public-ip>/`.
 
+## Database (MySQL + phpMyAdmin)
+
+Every prediction is saved in MySQL by the PHP gateway. The passwords are random and generated at first boot in `/opt/projectdevops/.env`. phpMyAdmin listens only on the instance's `127.0.0.1:8082`, so it is never public. Open it through a tunnel from your computer:
+
+```bash
+# with an SSH key pair (port 22 open to your IP only)
+ssh -i key.pem -L 8082:127.0.0.1:8082 ubuntu@<public-ip>
+# or without SSH, using AWS Session Manager
+aws ssm start-session --target <instance-id> --document-name AWS-StartPortForwardingSession --parameters portNumber=8082,localPortNumber=8082
+```
+
+Then browse to http://localhost:8082 and log in as `gateway` with `DB_PASSWORD` from `sudo cat /opt/projectdevops/.env`. Without a tunnel, the same rows are available read-only at `http://<public-ip>/api/predictions/history` and `/api/predictions/stats`.
+
 ## Operate
 
 ```bash

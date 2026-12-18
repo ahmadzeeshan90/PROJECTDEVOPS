@@ -204,3 +204,30 @@
   .prediction-layout { grid-template-columns: 1fr; }
   .config-panel { position: static; }
 }
+
+/* Prediction history (MySQL via the PHP gateway) */
+.history-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.history-refresh {
+  padding: 0.45rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 0.8rem; cursor: pointer;
+}
+.history-refresh:hover { border-color: var(--accent); color: var(--accent); }
+.history-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.history-stats .stat {
+  display: grid; gap: 0.15rem; padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2);
+}
+.history-stats .stat-value { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.history-stats .stat-label { font-size: 0.75rem; color: var(--text-faint); }
+.history-stats .stat.malware .stat-value { color: var(--malware); }
+.history-stats .stat.benign .stat-value { color: var(--benign); }
+.history-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.history-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.history-table th, .history-table td { padding: 0.55rem 0.75rem; text-align: left; white-space: nowrap; }
+.history-table th { font-weight: 600; color: var(--text-faint); background: var(--surface-2); }
+.history-table tbody tr + tr td { border-top: 1px solid var(--border); }
+.history-table td:first-child, .history-table td:nth-child(5) { font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--surface-2); }
+.pill.malware { color: var(--malware); background: rgba(220, 38, 38, 0.1); }
+.pill.benign { color: var(--benign); background: rgba(22, 163, 74, 0.1); }
+.history-empty { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--text-faint); }

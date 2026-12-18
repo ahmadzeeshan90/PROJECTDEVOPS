@@ -190,6 +190,56 @@ python run.py</pre>
             </div>
           </section>
         }
+
+        <section class="panel-section history-section">
+          <div class="history-head">
+            <div>
+              <h3>Prediction History</h3>
+              <p class="panel-hint">Every prediction is saved in MySQL by the PHP gateway.</p>
+            </div>
+            <button type="button" class="history-refresh" (click)="loadHistory()">Refresh</button>
+          </div>
+
+          @if (historyError()) {
+            <p class="history-empty">History is not available: {{ historyError() }}</p>
+          }
+          @if (!historyError() && history(); as h) {
+            @if (historyStats(); as st) {
+              <div class="history-stats">
+                <div class="stat"><span class="stat-value">{{ st.total_predictions }}</span><span class="stat-label">Saved</span></div>
+                <div class="stat malware"><span class="stat-value">{{ countFor('Malware') }}</span><span class="stat-label">Malware</span></div>
+                <div class="stat benign"><span class="stat-value">{{ countFor('Benign') }}</span><span class="stat-label">Benign</span></div>
+              </div>
+            }
+            @if (h.items.length === 0) {
+              <p class="history-empty">No predictions saved yet. Run one above.</p>
+            } @else {
+              <div class="history-table-wrap">
+                <table class="history-table">
+                  <thead>
+                    <tr><th>#</th><th>Time (UTC)</th><th>Config</th><th>Result</th><th>Confidence</th><th>Source</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (row of h.items; track row.id) {
+                      <tr>
+                        <td>{{ row.id }}</td>
+                        <td>{{ row.created_at }}</td>
+                        <td>{{ row.configuration }}</td>
+                        <td><span class="pill" [class.malware]="row.class_id === 1" [class.benign]="row.class_id === 0">{{ row.prediction }}</span></td>
+                        <td>{{ row.confidence !== null ? formatProbability(row.confidence) : '–' }}</td>
+                        <td>{{ row.source }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <p class="panel-hint">Showing the latest {{ h.items.length }} of {{ h.total }}.</p>
+            }
+          }
+          @if (!historyError() && !history()) {
+            <p class="history-empty">Loading history…</p>
+          }
+        </section>
       </div>
     </div>
   }

@@ -33,7 +33,11 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 install -d -m 0750 "$APP_DIR"
-[ -f "$APP_DIR/.env" ] || { echo "SECRET_KEY=$(openssl rand -hex 32)"; echo "TAG=latest"; } > "$APP_DIR/.env"
+touch "$APP_DIR/.env"
+for key in SECRET_KEY DB_PASSWORD DB_ROOT_PASSWORD; do
+  grep -q "^$key=" "$APP_DIR/.env" || echo "$key=$(openssl rand -hex 24)" >> "$APP_DIR/.env"
+done
+grep -q '^TAG=' "$APP_DIR/.env" || echo "TAG=latest" >> "$APP_DIR/.env"
 chmod 600 "$APP_DIR/.env"
 
 cat > /usr/local/bin/$APP-update <<SH

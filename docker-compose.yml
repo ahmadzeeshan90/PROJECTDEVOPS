@@ -26,6 +26,45 @@ services:
     networks:
       - app-network
 
+  db:
+    container_name: projectdevops-db
+    image: mysql:8.4
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=64M", "--max-connections=50"]
+    environment:
+      MYSQL_DATABASE: projectdevops
+      MYSQL_USER: gateway
+      MYSQL_PASSWORD: ${DB_PASSWORD:-gateway_dev_password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_dev_password}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./gateway/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ugateway -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  phpmyadmin:
+    container_name: projectdevops-phpmyadmin
+    image: phpmyadmin:5.2
+    environment:
+      PMA_HOST: db
+      UPLOAD_LIMIT: 8M
+    ports:
+      - "127.0.0.1:8082:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-network
+
   gateway:
     container_name: projectdevops-gateway
     build:
@@ -35,8 +74,13 @@ services:
       - "8080:8080"
     environment:
       - MODEL_API_URL=http://backend:5000
+      - DB_DSN=mysql:host=db;port=3306;dbname=projectdevops;charset=utf8mb4
+      - DB_USER=gateway
+      - DB_PASSWORD=${DB_PASSWORD:-gateway_dev_password}
       - CORS_ORIGINS=http://localhost:4200,http://localhost:8081,http://127.0.0.1:8081
     depends_on:
+      db:
+        condition: service_healthy
       backend:
         condition: service_healthy
     healthcheck:
@@ -71,6 +115,7 @@ services:
       - app-network
 
 volumes:
+  db-data:
   backend-logs:
 
 networks:

@@ -9,11 +9,13 @@ RUN sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
  && a2enconf gateway \
  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
  && printf 'expose_php=Off\nopcache.enable=1\nopcache.validate_timestamps=0\n' > "$PHP_INI_DIR/conf.d/gateway.ini" \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql \
  && docker-php-ext-enable opcache \
  && install -d -o www-data -g www-data /tmp/gateway-cache
 
 COPY --chown=root:root src/ /var/www/src/
 COPY --chown=root:root public/ /var/www/html/
+COPY --chown=root:root db/ /var/www/db/
 
 ENV MODEL_API_URL=http://backend:5000 \
     GATEWAY_CACHE_DIR=/tmp/gateway-cache \

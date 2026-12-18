@@ -34,6 +34,36 @@ export interface BatchPredictionResponse {
   };
 }
 
+export interface PredictionHistoryItem {
+  id: number;
+  request_id: string;
+  source: 'single' | 'batch';
+  configuration: string;
+  prediction: string;
+  class_id: number | null;
+  confidence: number | null;
+  benign_probability: number | null;
+  malware_probability: number | null;
+  model_version: string | null;
+  feature_count: number;
+  latency_ms: number | null;
+  created_at: string;
+}
+
+export interface PredictionHistory {
+  total: number;
+  limit: number;
+  offset: number;
+  items: PredictionHistoryItem[];
+}
+
+export interface PredictionStats {
+  total_predictions: number;
+  by_prediction: { prediction: string; count: number; average_confidence: number | null }[];
+  by_configuration: { configuration: string; count: number }[];
+  last_prediction_at: string | null;
+}
+
 export interface HealthResponse {
   status: string;
   version: string;
@@ -120,6 +150,19 @@ export class ApiService {
 
   predictBatch(request: BatchPredictionRequest): Observable<BatchPredictionResponse> {
     return this.http.post<BatchPredictionResponse>(`${this.baseUrl}/api/predict/batch`, request).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  /** Saved predictions, newest first (stored in MySQL by the PHP gateway). */
+  predictionHistory(limit = 10): Observable<PredictionHistory> {
+    return this.http.get<PredictionHistory>(`${this.baseUrl}/api/predictions/history?limit=${limit}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  predictionStats(): Observable<PredictionStats> {
+    return this.http.get<PredictionStats>(`${this.baseUrl}/api/predictions/stats`).pipe(
       catchError(this.handleError)
     );
   }

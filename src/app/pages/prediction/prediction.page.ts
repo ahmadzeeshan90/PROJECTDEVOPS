@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { ResearchDataService } from '../../core/research-data.service';
-import { ApiService, PredictionRequest, PredictionResponse, FeaturesResponse, HealthResponse } from '../../core/api.service';
+import { ApiService, PredictionRequest, PredictionResponse, FeaturesResponse, HealthResponse, PredictionHistory, PredictionStats } from '../../core/api.service';
 import { UnavailableComponent } from '../../shared/unavailable.component';
 import { PageHeaderComponent } from '../../shared/page-header.component';
 
@@ -27,6 +27,9 @@ export class PredictionPage implements OnInit {
   protected readonly predictionResult = signal<PredictionResponse | null>(null);
   protected readonly predicting = signal(false);
   protected readonly predictionError = signal<string | null>(null);
+  protected readonly history = signal<PredictionHistory | null>(null);
+  protected readonly historyStats = signal<PredictionStats | null>(null);
+  protected readonly historyError = signal<string | null>(null);
 
   protected readonly scenarios = computed(() => this.research.features()?.scenarios ?? []);
   protected readonly availableConfigs = computed(() => 
@@ -47,6 +50,25 @@ export class PredictionPage implements OnInit {
   ngOnInit(): void {
     this.loadFeatures();
     this.checkApiHealth();
+    this.loadHistory();
+  }
+
+  protected loadHistory(): void {
+    this.api.predictionHistory(10).subscribe({
+      next: (data) => {
+        this.history.set(data);
+        this.historyError.set(null);
+      },
+      error: (err) => this.historyError.set(err.message)
+    });
+    this.api.predictionStats().subscribe({
+      next: (data) => this.historyStats.set(data),
+      error: () => this.historyStats.set(null)
+    });
+  }
+
+  protected countFor(label: string): number {
+    return this.historyStats()?.by_prediction.find(p => p.prediction.toLowerCase() === label.toLowerCase())?.count ?? 0;
   }
 
   private loadFeatures(): void {
@@ -132,6 +154,7 @@ export class PredictionPage implements OnInit {
       next: (result) => {
         this.predictionResult.set(result);
         this.predicting.set(false);
+        this.loadHistory();
       },
       error: (err) => {
         this.predictionError.set(err.message);

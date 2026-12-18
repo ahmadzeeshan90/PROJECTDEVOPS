@@ -55,6 +55,12 @@ jobs:
           curl -fsS -D - -o /dev/null http://localhost:8081/api/health | grep -qi '^x-gateway: php/'
           GATEWAY=http://localhost:8081 bash gateway/tests/integration.sh
 
+      - name: Check MySQL rows and phpMyAdmin
+        run: |
+          docker compose exec -T db sh -c 'mysql -ugateway -p"$MYSQL_PASSWORD" projectdevops -e "SELECT COUNT(*) AS saved_predictions FROM predictions"'
+          curl -fsS http://127.0.0.1:8082/ | grep -qi phpmyadmin
+          echo "phpMyAdmin is serving on 127.0.0.1:8082"
+
       - name: Run the playbook (first run installs packages)
         working-directory: ./ansible
         run: ansible-playbook install_monitoring.yml | tee first-run.log

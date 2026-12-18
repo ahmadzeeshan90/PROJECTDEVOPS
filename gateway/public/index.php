@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/../src/PredictionStore.php';
 require __DIR__ . '/../src/Gateway.php';
 
 $headers = [];

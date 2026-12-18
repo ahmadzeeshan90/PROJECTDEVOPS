@@ -23,6 +23,9 @@ final class Gateway
         'GET /api/analytics'      => [60, null],
         'POST /api/predict'       => [0, 'validatePredict'],
         'POST /api/predict/batch' => [0, 'validateBatch'],
+        'GET /api/predictions/history' => [0, null],
+        'GET /api/predictions/stats'   => [0, null],
+        'GET /api/predictions/item'    => [0, null],
     ];
 
     private const MAX_BODY_BYTES = 1_048_576;   // 1 MiB
@@ -32,10 +35,12 @@ final class Gateway
     private string $cacheDir;
     private array $allowedOrigins;
     private float $started;
+    private ?PredictionStore $store;
     private string $requestId;
 
-    public function __construct(?string $modelUrl = null, ?string $cacheDir = null, ?array $allowedOrigins = null)
+    public function __construct(?string $modelUrl = null, ?string $cacheDir = null, ?array $allowedOrigins = null, ?PredictionStore $store = null, bool $storeFromEnv = true)
     {
+        $this->store = $store ?? ($storeFromEnv ? PredictionStore::fromEnv() : null);
         $this->modelUrl = rtrim($modelUrl ?? (getenv('MODEL_API_URL') ?: 'http://backend:5000'), '/');
         $this->cacheDir = $cacheDir ?? (getenv('GATEWAY_CACHE_DIR') ?: sys_get_temp_dir() . '/gateway-cache');
         $origins = $allowedOrigins ?? explode(',', getenv('CORS_ORIGINS') ?: 'http://localhost:4200,http://localhost:8081');
@@ -88,6 +93,10 @@ final class Gateway
             }
         }
 
+        if (str_starts_with($path, '/api/predictions/')) {
+            return $this->historyRoute($path, $uri, $out);
+        }
+
         if ($ttl > 0 && ($hit = $this->cacheGet($key, $ttl)) !== null) {
             return $this->finish(200, $out + ['Content-Type' => 'application/json', 'X-Cache' => 'HIT'], $hit);
         }
@@ -99,6 +108,9 @@ final class Gateway
         if ($ttl > 0 && $status === 200) {
             $this->cachePut($key, $payload);
             $out['X-Cache'] = 'MISS';
+        }
+        if ($method === 'POST' && $status === 200) {
+            $out['X-DB'] = $this->save($path, json_decode($body, true), $payload);
         }
         return $this->finish($status, $out + ['Content-Type' => $type ?: 'application/json'], $payload);
     }
@@ -138,6 +150,60 @@ final class Gateway
         return null;
     }
 
+    // ---------------------------------------------------------------- database
+    /** Saves the prediction(s); a database problem never breaks the prediction itself. */
+    private function save(string $path, array $request, string $payload): string
+    {
+        if ($this->store === null) {
+            return 'off';
+        }
+        $resp = json_decode($payload, true);
+        if (!is_array($resp)) {
+            return 'skipped';
+        }
+        if ($path === '/api/predict') {
+            $rows = [['features' => $request['features'], 'result' => $resp]];
+            $source = 'single';
+        } else {
+            $rows = [];
+            foreach (($resp['predictions'] ?? []) as $i => $r) {
+                $rows[] = ['features' => $request['records'][$i]['features'] ?? [], 'result' => (array) $r];
+            }
+            $source = 'batch';
+        }
+        try {
+            $this->store->record($this->requestId, $source, $rows, (microtime(true) - $this->started) * 1000);
+            return 'saved';
+        } catch (Throwable $e) {
+            error_log('[gateway] prediction not saved: ' . $e->getMessage());
+            return 'error';
+        }
+    }
+
+    private function historyRoute(string $path, string $uri, array $out): array
+    {
+        if ($this->store === null) {
+            return $this->error(503, 'database_not_configured', 'Set DB_DSN to enable prediction history', $out);
+        }
+        parse_str((string) parse_url($uri, PHP_URL_QUERY), $q);
+        try {
+            if ($path === '/api/predictions/history') {
+                $data = $this->store->history((int) ($q['limit'] ?? 50), (int) ($q['offset'] ?? 0));
+            } elseif ($path === '/api/predictions/stats') {
+                $data = $this->store->stats();
+            } else {
+                $data = $this->store->find((int) ($q['id'] ?? 0));
+                if ($data === null) {
+                    return $this->error(404, 'not_found', 'No prediction with that id', $out);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('[gateway] history query failed: ' . $e->getMessage());
+            return $this->error(503, 'database_unavailable', 'The prediction database is not reachable', $out);
+        }
+        return $this->finish(200, $out + ['Content-Type' => 'application/json'], $this->json($data));
+    }
+
     // ---------------------------------------------------------------- upstream
     private function forward(string $method, string $path, ?string $body): array
     {
@@ -172,8 +238,11 @@ final class Gateway
         $t = microtime(true);
         [$status, , $payload, $err] = $this->forward('GET', '/api/health', null);
         $model = $err === null ? json_decode($payload, true) : null;
+        $db = $this->store?->ping() ?? ['configured' => false];
+        $dbOk = !$db['configured'] || $db['reachable'];
         return $this->json([
-            'status' => ($err === null && $status === 200) ? 'healthy' : 'degraded',
+            'status' => ($err === null && $status === 200 && $dbOk) ? 'healthy' : 'degraded',
+            'database' => $db,
             'gateway' => ['name' => 'php-gateway', 'version' => self::VERSION, 'php' => PHP_VERSION],
             'model_service' => [
                 'url' => $this->modelUrl,

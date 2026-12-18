@@ -28,6 +28,15 @@ curl -fsS -H 'Content-Type: application/json' -d "$body" "$G/api/predict" | grep
 curl -fsS -H 'Content-Type: application/json' -d "{\"records\":[$body,$body]}" "$G/api/predict/batch" | grep -q '"predictions"'
 echo "single and batch prediction through the gateway ok"
 
+if curl -fsS "$G/api/gateway/health" | grep -q '"configured":true'; then
+  before=$(curl -fsS "$G/api/predictions/stats" | python3 -c "import json,sys;print(json.load(sys.stdin)['total_predictions'])")
+  curl -fsS -D - -o /dev/null -H 'Content-Type: application/json' -d "$body" "$G/api/predict" | grep -qi '^x-db: saved'
+  after=$(curl -fsS "$G/api/predictions/stats" | python3 -c "import json,sys;print(json.load(sys.stdin)['total_predictions'])")
+  [ "$after" -eq $((before + 1)) ] || { echo "prediction was not stored ($before -> $after)"; exit 1; }
+  curl -fsS "$G/api/predictions/history?limit=1" | grep -q '"prediction"'
+  echo "predictions saved to the database and readable from history ($after rows)"
+fi
+
 code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"configuration":"14"}' "$G/api/predict")
 [ "$code" = 422 ] || { echo "expected 422 for invalid input, got $code"; exit 1; }
 echo "invalid input rejected by the gateway (422)"
