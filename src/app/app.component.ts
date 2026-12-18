@@ -38,6 +38,9 @@ export class AppComponent {
    */
   readonly canonicalUrl = document.baseURI.replace(/\/+$/, '');
 
+  /** True on the static GitHub Pages build, false on the Docker / AWS EC2 stack. */
+  readonly isGitHubPages = location.hostname.endsWith('github.io');
+
   toggleMenu(): void {
     this.menuOpen.update((open) => !open);
   }

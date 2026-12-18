@@ -90,8 +90,13 @@
         <div>
           <strong>Malware Detection Using Deep Learning and Correlation-Based Feature Selection</strong>
           <p class="small muted" style="margin: 0.35rem 0 0">
-            A static research showcase. The Angular front-end renders verified values exported
-            from the research notebook — it does not execute the Python model.
+            @if (isGitHubPages) {
+              A static research showcase. This GitHub Pages build renders verified values exported
+              from the research notebook; live predictions need the full stack.
+            } @else {
+              Angular front-end → PHP 8.3 API gateway → PyTorch model service, with every
+              prediction stored in MySQL. Research pages show values exported from the notebook.
+            }
           </p>
         </div>
       </div>
@@ -117,7 +122,9 @@
       <span class="small muted">Open Access (CC BY) · Educational and research use</span>
       <span class="small muted footer__url">
         This site: <a [href]="canonicalUrl" rel="noopener noreferrer">{{ canonicalUrl }}</a>
-        <em>(GitHub Pages addresses are case sensitive — copy it as written.)</em>
+        @if (isGitHubPages) {
+          <em>(GitHub Pages addresses are case sensitive — copy it as written.)</em>
+        }
       </span>
     </div>
   </footer>

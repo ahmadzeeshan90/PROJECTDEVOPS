@@ -18,6 +18,9 @@ network architecture and the actual measured results without opening the noteboo
 
 ---
 
+
+**Live on AWS EC2:** http://ec2-15-135-70-78.ap-southeast-2.compute.amazonaws.com/ (Angular → PHP gateway → PyTorch models, MySQL prediction history). Deployed with `deploy/ec2/user-data.sh`; the server pulls new images from GHCR every 5 minutes.
+
 ## 1. Project overview
 
 Malware is classified from Windows process-execution counters. The research question is not only
