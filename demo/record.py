@@ -79,30 +79,33 @@ async def main():
         await page.wait_for_timeout(1500)
 
         # 3. GitHub Actions (11 s)
-        await goto(page, REPO + "/actions", "GitHub Actions: CI, Docker image publishing to GHCR, Ansible and Pages deployments")
+        await goto(page, REPO + "/actions/workflows/ci.yml", "GitHub Actions CI: Angular build, backend and PHP gateway tests, Docker images pushed to GHCR")
         await page.wait_for_timeout(5000)
         await smooth_scroll(page, 500, 4)
 
         # 4. GitHub Pages (13 s)
-        await goto(page, PAGES, "GitHub Pages: static build of the Angular frontend", 2500)
+        await goto(page, PAGES, "GitHub Pages: static build of the Angular frontend", 3500)
+        await page.wait_for_timeout(1000)
+        await caption(page, "GitHub Pages: static build of the Angular frontend")
         await page.wait_for_timeout(3000)
-        await smooth_scroll(page, 1400, 7)
+        await smooth_scroll(page, 900, 8)
+        await page.wait_for_timeout(1000)
 
         # 5. AWS EC2 live stack (18 s)
         await goto(page, EC2 + "/", "Live on AWS EC2 (Sydney, t3.small, Ubuntu 24.04): Angular served by nginx in Docker", 2500)
         await page.wait_for_timeout(4000)
-        await smooth_scroll(page, 1600, 9)
+        await smooth_scroll(page, 1100, 9)
         await page.wait_for_timeout(1500)
 
         # 6. Research pages (24 s)
         for path, label, text in (("#/dataset", "Dataset", "Dataset page: 100,000 records, 33 behavioural features, balanced classes"),
                                   ("#/results", "Results", "Results page: accuracy of the five feature configurations (33 to 14 features)"),
-                                  ("#/architecture", "Model", "Model page: dense PyTorch network used by the Python backend")):
+                                  ("#/features", "Features", "Feature selection page: correlation-based removal of feature groups (33 to 14 features)")):
             await page.get_by_role("link", name=label, exact=True).first.click()
             await page.wait_for_timeout(1500)
             await caption(page, text)
             await page.wait_for_timeout(2000)
-            await smooth_scroll(page, 900, 4)
+            await smooth_scroll(page, 700, 4)
 
         # 7. Live predictions through the PHP gateway (36 s)
         await page.get_by_role("link", name="Predict", exact=True).first.click()
