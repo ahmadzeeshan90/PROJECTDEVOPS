@@ -126,6 +126,9 @@ async def main():
         await caption(page, "33-feature model result with class probabilities (served by the Python backend)")
         await page.wait_for_timeout(5000)
 
+        await page.evaluate("window.scrollTo({top: 0, behavior: 'smooth'})")
+        await page.wait_for_timeout(900)
+        await caption(page, "Switching to the 14-feature model and running another prediction")
         await page.get_by_role("button", name="14 features").first.click()
         await page.wait_for_timeout(1000)
         await page.get_by_role("button", name="Reset to Defaults").click()
