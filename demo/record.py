@@ -122,7 +122,7 @@ async def main():
         await page.wait_for_timeout(800)
         await page.get_by_role("button", name="Run Prediction").click()
         await page.wait_for_timeout(2500)
-        await page.get_by_text("Prediction Result").first.scroll_into_view_if_needed()
+        await page.get_by_text("Prediction Result").first.evaluate("e => e.closest('section,div').scrollIntoView({block: 'start', behavior: 'smooth'})"); await page.wait_for_timeout(800); await page.mouse.wheel(0, -90)
         await caption(page, "33-feature model result with class probabilities (served by the Python backend)")
         await page.wait_for_timeout(5000)
 
@@ -131,10 +131,10 @@ async def main():
         await page.get_by_role("button", name="Reset to Defaults").click()
         await page.get_by_role("button", name="Run Prediction").click()
         await page.wait_for_timeout(2500)
-        await page.get_by_text("Prediction Result").first.scroll_into_view_if_needed()
+        await page.get_by_text("Prediction Result").first.evaluate("e => e.closest('section,div').scrollIntoView({block: 'start', behavior: 'smooth'})"); await page.wait_for_timeout(800); await page.mouse.wheel(0, -90)
         await caption(page, "14-feature model: a separately trained network")
         await page.wait_for_timeout(4000)
-        await page.get_by_text("Prediction History").first.scroll_into_view_if_needed()
+        await page.get_by_text("Prediction History").first.evaluate("e => e.closest('section,div').scrollIntoView({block: 'start', behavior: 'smooth'})"); await page.wait_for_timeout(800); await page.mouse.wheel(0, -90)
         await caption(page, "Prediction history: every prediction is saved in MySQL by the PHP gateway")
         await page.wait_for_timeout(6000)
 
