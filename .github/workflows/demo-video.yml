@@ -5,7 +5,7 @@ on:
     branches: ["demo-video"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   record:
@@ -28,8 +28,12 @@ jobs:
           f=$(ls demo/out/*.webm | head -1)
           ffmpeg -y -loglevel error -i "$f" -r 30 -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart PROJECTDEVOPS_Demo.mp4
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 PROJECTDEVOPS_Demo.mp4
-      - uses: actions/upload-artifact@v4
-        with:
-          name: demo-video
-          path: PROJECTDEVOPS_Demo.mp4
-          retention-days: 1
+      - name: Hand the video over on a temporary branch
+        run: |
+          mkdir /tmp/outrepo && cp PROJECTDEVOPS_Demo.mp4 /tmp/outrepo/
+          cd /tmp/outrepo
+          git init -q -b demo-video-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PROJECTDEVOPS_Demo.mp4 && git commit -qm "Demo video (temporary)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demo-video-output
