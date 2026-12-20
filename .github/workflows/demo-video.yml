@@ -1,0 +1,35 @@
+name: Record demo video
+
+on:
+  push:
+    branches: ["demo-video"]
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Record the walkthrough
+        run: python demo/record.py
+      - name: Convert to MP4 (H.264, 30 fps)
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          f=$(ls demo/out/*.webm | head -1)
+          ffmpeg -y -loglevel error -i "$f" -r 30 -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart PROJECTDEVOPS_Demo.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 PROJECTDEVOPS_Demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-video
+          path: PROJECTDEVOPS_Demo.mp4
+          retention-days: 1
