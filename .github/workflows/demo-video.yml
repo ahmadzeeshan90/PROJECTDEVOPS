@@ -1,4 +1,4 @@
-name: Record demo video
+name: Record narrated demo video
 
 on:
   push:
@@ -10,30 +10,40 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Playwright and Chromium
+      - name: Install Piper TTS with a male English voice (en_US ryan, high)
         run: |
-          pip install playwright==1.49.1
+          curl -fsSL -o /tmp/piper.tgz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz
+          tar -xzf /tmp/piper.tgz -C /tmp
+          mkdir -p /tmp/voice
+          curl -fsSL -o /tmp/voice/v.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx
+          curl -fsSL -o /tmp/voice/v.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx.json
+          echo "Testing the voice." | /tmp/piper/piper --model /tmp/voice/v.onnx --output_file /tmp/t.wav
+          ls -l /tmp/t.wav
+      - name: Install Playwright, numpy and ffmpeg
+        run: |
+          pip install playwright==1.49.1 numpy
           python -m playwright install --with-deps chromium
-      - name: Record the walkthrough
-        run: python demo/record.py
-      - name: Convert to MP4 (H.264, 30 fps)
-        run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null
-          f=$(ls demo/out/*.webm | head -1)
-          ffmpeg -y -loglevel error -i "$f" -r 30 -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart PROJECTDEVOPS_Demo.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=nw=1 PROJECTDEVOPS_Demo.mp4
+      - name: Generate the voice-over
+        run: python demo2/tts.py
+      - name: Record the walkthrough
+        run: python demo2/record.py
+      - name: Mix voice-over and video
+        run: |
+          python demo2/mix.py PROJECTDEVOPS_Narrated_Demo.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 PROJECTDEVOPS_Narrated_Demo.mp4
       - name: Hand the video over on a temporary branch
         run: |
-          mkdir /tmp/outrepo && cp PROJECTDEVOPS_Demo.mp4 /tmp/outrepo/
+          mkdir /tmp/outrepo && cp PROJECTDEVOPS_Narrated_Demo.mp4 demo2/timeline.json demo2/audio/durations.json /tmp/outrepo/
           cd /tmp/outrepo
           git init -q -b demo-video-output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add PROJECTDEVOPS_Demo.mp4 && git commit -qm "Demo video (temporary)"
+          git add . && git commit -qm "Narrated demo video (temporary)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demo-video-output
