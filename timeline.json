@@ -1,0 +1,250 @@
+{
+ "beats": [
+  {
+   "k": 0,
+   "start": 1.287,
+   "step": "Introduction"
+  },
+  {
+   "k": 1,
+   "start": 11.318,
+   "step": "Introduction"
+  },
+  {
+   "k": 2,
+   "start": 19.999,
+   "step": "Introduction"
+  },
+  {
+   "k": 3,
+   "start": 26.858,
+   "step": "Step 1 \u00b7 Architecture"
+  },
+  {
+   "k": 4,
+   "start": 35.772,
+   "step": "Step 1 \u00b7 Architecture"
+  },
+  {
+   "k": 5,
+   "start": 44.395,
+   "step": "Step 1 \u00b7 Architecture"
+  },
+  {
+   "k": 6,
+   "start": 52.844,
+   "step": "Step 1 \u00b7 Architecture"
+  },
+  {
+   "k": 7,
+   "start": 62.983,
+   "step": "Step 1 \u00b7 Architecture"
+  },
+  {
+   "k": 8,
+   "start": 70.788,
+   "step": "Step 1 \u00b7 Architecture"
+  },
+  {
+   "k": 9,
+   "start": 82.797,
+   "step": "Step 2 \u00b7 GitHub repository"
+  },
+  {
+   "k": 10,
+   "start": 95.251,
+   "step": "Step 2 \u00b7 GitHub repository"
+  },
+  {
+   "k": 11,
+   "start": 105.494,
+   "step": "Step 2 \u00b7 GitHub repository"
+  },
+  {
+   "k": 12,
+   "start": 108.754,
+   "step": "Step 3 \u00b7 Docker Compose"
+  },
+  {
+   "k": 13,
+   "start": 117.672,
+   "step": "Step 3 \u00b7 Docker Compose"
+  },
+  {
+   "k": 14,
+   "start": 129.337,
+   "step": "Step 3 \u00b7 Docker Compose"
+  },
+  {
+   "k": 15,
+   "start": 138.547,
+   "step": "Step 3 \u00b7 Docker Compose"
+  },
+  {
+   "k": 16,
+   "start": 144.396,
+   "step": "Step 4 \u00b7 PHP gateway"
+  },
+  {
+   "k": 17,
+   "start": 151.836,
+   "step": "Step 4 \u00b7 PHP gateway"
+  },
+  {
+   "k": 18,
+   "start": 159.525,
+   "step": "Step 4 \u00b7 PHP gateway"
+  },
+  {
+   "k": 19,
+   "start": 167.65,
+   "step": "Step 4 \u00b7 PHP gateway"
+  },
+  {
+   "k": 20,
+   "start": 173.604,
+   "step": "Step 5 \u00b7 Python model service"
+  },
+  {
+   "k": 21,
+   "start": 183.834,
+   "step": "Step 5 \u00b7 Python model service"
+  },
+  {
+   "k": 22,
+   "start": 194.001,
+   "step": "Step 6 \u00b7 CI/CD with GitHub Actions"
+  },
+  {
+   "k": 23,
+   "start": 203.361,
+   "step": "Step 6 \u00b7 CI/CD with GitHub Actions"
+  },
+  {
+   "k": 24,
+   "start": 206.864,
+   "step": "Step 6 \u00b7 CI/CD with GitHub Actions"
+  },
+  {
+   "k": 25,
+   "start": 213.292,
+   "step": "Step 6 \u00b7 CI/CD with GitHub Actions"
+  },
+  {
+   "k": 26,
+   "start": 221.033,
+   "step": "Step 6 \u00b7 CI/CD with GitHub Actions"
+  },
+  {
+   "k": 27,
+   "start": 226.615,
+   "step": "Step 7 \u00b7 Ansible"
+  },
+  {
+   "k": 28,
+   "start": 236.37,
+   "step": "Step 7 \u00b7 Ansible"
+  },
+  {
+   "k": 29,
+   "start": 244.756,
+   "step": "Step 8 \u00b7 Deployment on AWS EC2"
+  },
+  {
+   "k": 30,
+   "start": 254.268,
+   "step": "Step 8 \u00b7 Deployment on AWS EC2"
+  },
+  {
+   "k": 31,
+   "start": 261.127,
+   "step": "Step 8 \u00b7 Deployment on AWS EC2"
+  },
+  {
+   "k": 32,
+   "start": 271.677,
+   "step": "Step 9 \u00b7 GitHub Pages"
+  },
+  {
+   "k": 33,
+   "start": 280.178,
+   "step": "Step 10 \u00b7 Live application on AWS EC2"
+  },
+  {
+   "k": 34,
+   "start": 292.832,
+   "step": "Step 10 \u00b7 Live application on AWS EC2"
+  },
+  {
+   "k": 35,
+   "start": 299.912,
+   "step": "Step 10 \u00b7 Live application on AWS EC2"
+  },
+  {
+   "k": 36,
+   "start": 306.201,
+   "step": "Step 10 \u00b7 Live application on AWS EC2"
+  },
+  {
+   "k": 37,
+   "start": 310.783,
+   "step": "Step 11 \u00b7 Live prediction"
+  },
+  {
+   "k": 38,
+   "start": 320.585,
+   "step": "Step 11 \u00b7 Live prediction"
+  },
+  {
+   "k": 39,
+   "start": 331.67,
+   "step": "Step 11 \u00b7 Live prediction"
+  },
+  {
+   "k": 40,
+   "start": 337.856,
+   "step": "Step 11 \u00b7 Live prediction"
+  },
+  {
+   "k": 41,
+   "start": 346.361,
+   "step": "Step 12 \u00b7 Gateway API and database"
+  },
+  {
+   "k": 42,
+   "start": 357.01,
+   "step": "Step 12 \u00b7 Gateway API and database"
+  },
+  {
+   "k": 43,
+   "start": 362.764,
+   "step": "Step 12 \u00b7 Gateway API and database"
+  },
+  {
+   "k": 44,
+   "start": 370.145,
+   "step": "Step 12 \u00b7 Gateway API and database"
+  },
+  {
+   "k": 45,
+   "start": 373.335,
+   "step": "Step 12 \u00b7 Gateway API and database"
+  },
+  {
+   "k": 46,
+   "start": 376.619,
+   "step": "Step 12 \u00b7 Gateway API and database"
+  },
+  {
+   "k": 47,
+   "start": 379.6,
+   "step": "Summary"
+  },
+  {
+   "k": 48,
+   "start": 391.062,
+   "step": "Summary"
+  }
+ ],
+ "total": 400.077137859
+}
