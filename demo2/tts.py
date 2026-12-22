@@ -9,8 +9,8 @@ OUT = HERE / "audio"
 OUT.mkdir(exist_ok=True)
 PIPER = "/tmp/piper/piper"
 VOICE = "/tmp/voice/v.onnx"
-GAP = 0.6            # pause between beats, also used by record.py
-TARGET = 400.0       # seconds of video we aim for (6 min 40 s)
+GAP = 0.35           # pause between beats, also used by record.py
+TARGET = 410.0       # seconds of video we aim for (6 min 40 s)
 
 beats = [b["say"] for s in SCENES for b in s["beats"]]
 
@@ -28,10 +28,10 @@ def speak(scale):
 
 scale = 1.0
 durs = speak(scale)
-overhead = GAP * len(beats) + 3.0
+overhead = GAP * len(beats) + 28.0   # page loads add about 25 s
 predicted = sum(durs) + overhead
 print(f"scale 1.0: speech {sum(durs):.1f}s, predicted video {predicted:.1f}s")
-if predicted > 415 or predicted < 370:
+if predicted > 418 or predicted < 380:
     scale = (TARGET - overhead) / sum(durs)
     scale = max(0.87, min(1.12, scale))
     durs = speak(scale)

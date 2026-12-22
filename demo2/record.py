@@ -150,7 +150,11 @@ async def predict_run(page):
 
 
 async def predict_14(page):
-    await click_button(page, "14 features")
+    loc = page.get_by_role("button", name="14 features").first
+    await loc.scroll_into_view_if_needed(timeout=8000)
+    await loc.hover()
+    await page.wait_for_timeout(250)
+    await loc.click(timeout=8000)
     await page.wait_for_timeout(900)
     await click_button(page, "Reset to Defaults")
     await page.wait_for_timeout(500)
@@ -219,7 +223,7 @@ async def main():
                             await predict_14(page)
                         elif kind == "history":
                             loc = page.get_by_text("Prediction History").first
-                            await loc.scroll_into_view_if_needed()
+                            await loc.scroll_into_view_if_needed(timeout=8000)
                             await page.mouse.move(W / 2, H / 2)
                             await page.mouse.wheel(0, 120)
                         elif kind == "scroll":
